@@ -462,6 +462,11 @@ html[data-theme=dark] .flipper .tube b{background:linear-gradient(90deg,rgba(255
 .mbox.pdf .prow input[type=range]{flex:1}
 .mbox.pdf .prow .val{width:4.2em;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
 .mbox.pdf .pnote{font-size:12.5px;color:var(--muted);line-height:1.7;margin:14px 0 0}
+#ptr{position:fixed;top:calc(6px + var(--safe-t));left:50%;z-index:60;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:var(--card,#fff);color:var(--fg);box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(-50px);pointer-events:none;transition:opacity .15s}
+#ptr svg{width:20px;height:20px;transition:transform .1s}
+#ptr.ready svg{color:var(--accent,#e07b39)}
+#ptr.spin svg{animation:ptrspin .8s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
 #printBook{display:none}
 @media print{
   html,body{background:#fff!important;color:#000!important;height:auto!important;overflow:visible!important}
@@ -1193,6 +1198,37 @@ async function exportPdf(b) {
     toast('匯出失敗：' + e.message, 4000);
   }
 }
+
+/* ================= 下拉重新整理（只在書櫃頁） ================= */
+(() => {
+  const el = document.createElement('div'); el.id = 'ptr';
+  el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';
+  document.body.appendChild(el);
+  const lib = $('#library'), TH = 80;
+  let y0 = null, x0 = 0, dy = 0, on = false;
+  const set = d => { const t = Math.min(d, 130) * 0.6; el.style.transform = `translateY(${t - 50}px)`; el.style.opacity = Math.min(1, d / TH); el.firstChild.style.transform = `rotate(${d * 2.4}deg)`; el.classList.toggle('ready', d >= TH); };
+  const reset = () => { el.style.transition = 'transform .25s,opacity .25s'; el.style.transform = 'translateY(-50px)'; el.style.opacity = 0; setTimeout(() => { el.style.transition = ''; }, 260); };
+  addEventListener('touchstart', e => {
+    y0 = null; on = false;
+    if (R.book || e.touches.length !== 1 || !lib || !lib.contains(e.target) || (document.scrollingElement || document.documentElement).scrollTop > 0) return;
+    if (document.querySelector('#modal:not([hidden]), #settings.on, #scrim.on')) return;
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0;
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (y0 == null) return;
+    const t = e.touches[0]; dy = t.clientY - y0;
+    if (!on) { if (Math.abs(t.clientX - x0) > Math.abs(dy) || dy < 8) { if (dy < 0 || Math.abs(t.clientX - x0) > 12) y0 = null; return; } on = true; }
+    if ((document.scrollingElement || document.documentElement).scrollTop > 0) { y0 = null; on = false; reset(); return; }
+    set(dy);
+  }, { passive: true });
+  addEventListener('touchend', () => {
+    if (y0 == null || !on) { y0 = null; return; }
+    y0 = null; on = false;
+    if (dy >= TH) { el.classList.add('spin'); el.style.transform = 'translateY(0)'; el.style.opacity = 1; setTimeout(() => location.reload(), 350); }
+    else reset();
+  });
+  addEventListener('touchcancel', () => { if (on) reset(); y0 = null; on = false; });
+})();
 
 /* 書本「⋯」選單 */
 const cardMenu = document.createElement('div'); cardMenu.id = 'cardMenu'; cardMenu.hidden = true; document.body.appendChild(cardMenu);
