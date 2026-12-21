@@ -46,6 +46,13 @@
     .wp-tools .wp-btn{flex:none}
     .wp-tools .wp-btn[aria-pressed="true"]{background:var(--sky-soft);border-color:var(--sky-ink);color:var(--sky-ink)}
     .wp-date{font-size:12px;color:var(--stone);margin-top:-8px}
+    .wp-badge{position:absolute;left:8px;right:8px;bottom:8px;z-index:2;text-align:center;font-size:13px;font-weight:500;padding:5px 8px;border-radius:999px;background:#d9694a;color:#fff;box-shadow:0 4px 10px -4px rgba(0,0,0,.4)}
+    .wp-badge.ended{background:rgba(62,54,48,.82)}
+    .wp-card.is-limited{border:2px solid #e8a48c;background:#fff6ef}
+    .wp-card.is-ended .wp-thumb{cursor:default}
+    .wp-card.is-ended .wp-thumb img{filter:blur(6px) grayscale(.5);transform:scale(1.08)}
+    .wp-card.is-ended .wp-btn{opacity:.4;pointer-events:none}
+    .wp-date.limited{color:#c0583b;font-weight:500}
     .wp-note{color:var(--clay);font-size:14px;margin-top:28px}
   </style>
 </head>
@@ -93,6 +100,7 @@
     <script>
       /* 自動讀取 assets/wallpapers/ 資料夾，不用改這個檔案。
          檔名格式：2026-12-21-妞妞的午後.jpg（日期-標題），新的會排前面。
+         限時下載：檔名最後加「_限時至2026-12-31」，過了那天就自動關閉下載。
          想手動調整標題，可在下面 TITLES 加對照。 */
       const REPO = 'pichun21/phoebe-portfolio', DIR = 'assets/wallpapers';
       const TITLES = { /* 'duck.jpg': '黃色小鴨', */ };
@@ -104,9 +112,12 @@
         const list = (await r.json())
           .filter(f => f.type === 'file' && /\.(jpe?g|png|webp)$/i.test(f.name))
           .map(f => {
-            const m = f.name.replace(/\.[^.]+$/, '').match(/^(\d{4}-\d{2}-\d{2})-?(.*)$/);
-            return { file: `${DIR}/${encodeURIComponent(f.name)}`, date: m ? m[1] : '',
-                     name: TITLES[f.name] || (m ? m[2] : f.name.replace(/\.[^.]+$/, '')).replace(/[-_]+/g, ' ') || '未命名' };
+            let base = f.name.replace(/\.[^.]+$/, ''), until = '';
+            const lim = base.match(/[_-]限時至(\d{4}-\d{2}-\d{2})$/);
+            if (lim) { until = lim[1]; base = base.slice(0, lim.index); }
+            const m = base.match(/^(\d{4}-\d{2}-\d{2})-?(.*)$/);
+            return { file: `${DIR}/${encodeURIComponent(f.name)}`, date: m ? m[1] : '', until,
+                     name: TITLES[f.name] || (m ? m[2] : base).replace(/[-_]+/g, ' ') || '未命名' };
           })
           .sort((a, b) => b.date.localeCompare(a.date));
         sessionStorage.setItem(key, JSON.stringify(list));
@@ -114,16 +125,25 @@
       }
       const grid = document.getElementById('wpGrid'), dlg = document.getElementById('wpDialog'),
             screen = document.getElementById('wpScreen'), dl = document.getElementById('wpDl');
+      const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+      const status = w => !w.until ? 'normal' : (today() <= w.until ? 'limited' : 'ended');
+      const daysLeft = w => Math.round((new Date(w.until + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5) + 1;
+      const rank = { limited: 0, normal: 1, ended: 2 };
       function render(WALLPAPERS){
+      WALLPAPERS = [...WALLPAPERS].sort((a, b) => rank[status(a)] - rank[status(b)]);
       if (!WALLPAPERS.length) grid.innerHTML = '<p class="wp-note">桌布整理中，敬請期待 🧡</p>';
       WALLPAPERS.forEach(w => {
-        const c = document.createElement('article'); c.className = 'wp-card';
+        const st = status(w);
+        const c = document.createElement('article'); c.className = 'wp-card is-' + st;
+        const badge = st === 'limited' ? `<span class="wp-badge">限時下載・${daysLeft(w) <= 1 ? '今天最後一天' : '剩 ' + daysLeft(w) + ' 天'}</span>`
+                    : st === 'ended' ? `<span class="wp-badge ended">下載已結束</span>` : '';
         const thumb = w.file ? `<img src="${w.file}" alt="${w.name}" loading="lazy">` : `<div class="ph"><span>桌布放這裡<br>9:19.5 直式</span></div>`;
-        c.innerHTML = `<button class="wp-thumb" type="button" aria-label="預覽 ${w.name}"><span class="wp-tape"></span>${thumb}</button>
-          <h2 class="wp-name">${w.name}</h2>${w.date ? `<p class="wp-date">${w.date}</p>` : ''}
+        c.innerHTML = `<button class="wp-thumb" type="button" aria-label="預覽 ${w.name}"><span class="wp-tape"></span>${badge}${thumb}</button>
+          <h2 class="wp-name">${w.name}</h2>${st === 'limited' ? `<p class="wp-date limited">開放下載至 ${w.until}</p>` : w.date ? `<p class="wp-date">${w.date}</p>` : ''}
           <div class="wp-actions"><button class="wp-btn" type="button">預覽</button>
-          <a class="wp-btn solid" ${w.file ? `href="${w.file}" download` : 'aria-disabled="true"'}>下載</a></div>`;
-        c.querySelectorAll('button').forEach(b => b.onclick = () => open(w));
+          <a class="wp-btn solid" ${w.file && st !== 'ended' ? `href="${w.file}" download` : 'aria-disabled="true"'}>下載</a></div>`;
+        if (st === 'ended') c.querySelectorAll('button').forEach(b => b.disabled = true);
+        else c.querySelectorAll('button').forEach(b => b.onclick = () => open(w));
         grid.append(c);
       });
       }
