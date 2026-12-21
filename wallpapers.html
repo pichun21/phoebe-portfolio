@@ -111,7 +111,7 @@
       const REPO = 'pichun21/phoebe-portfolio', DIR = 'assets/wallpapers';
       const TITLES = { /* 'duck.jpg': '黃色小鴨', */ };
       async function loadWallpapers(){
-        const key = 'wp-list-v2';
+        const key = 'wp-list-v3';
         try { const c = JSON.parse(sessionStorage.getItem(key)); if (c && Date.now() - c.t < 60000) return c.list; } catch (e) {}
         const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${DIR}?t=${Date.now()}`, { cache: 'no-store' });
         if (!r.ok) throw new Error(r.status);
@@ -122,7 +122,7 @@
             base = base.replace(/[_-]限時至(\d{4}-\d{2}-\d{2})/, (_, d) => { until = d; return ''; })
                        .replace(/[_-]開放(\d{4}-\d{2}-\d{2})/, (_, d) => { from = d; return ''; });
             const m = base.match(/^(\d{4}-\d{2}-\d{2})-?(.*)$/);
-            return { file: `${DIR}/${encodeURIComponent(f.name)}`, date: from || (m ? m[1] : ''), until, from,
+            return { file: `${DIR}/${encodeURIComponent(f.name)}`, date: from || (m ? m[1] : ''), until, from, raw: f.download_url,
                      name: TITLES[f.name] || (m ? m[2] : base).replace(/[-_]+/g, ' ') || '未命名' };
           })
           .sort((a, b) => b.date.localeCompare(a.date));
@@ -150,7 +150,7 @@
         const c = document.createElement('article'); c.className = 'wp-card is-' + st;
         const badge = st === 'limited' ? `<span class="wp-badge">限時下載・${daysLeft(w) <= 1 ? '今天最後一天' : '剩 ' + daysLeft(w) + ' 天'}</span>`
                     : st === 'ended' ? `<span class="wp-badge ended">下載已結束</span>` : '';
-        const thumb = w.file ? `<img src="${w.file}" alt="${w.name}" loading="lazy">` : `<div class="ph"><span>桌布放這裡<br>9:19.5 直式</span></div>`;
+        const thumb = w.file ? `<img src="${w.file}" alt="${w.name}" loading="lazy" onerror="if(this.dataset.raw){this.src=this.dataset.raw;this.dataset.raw=''}" data-raw="${w.raw || ''}">` : `<div class="ph"><span>桌布放這裡<br>9:19.5 直式</span></div>`;
         c.innerHTML = `<button class="wp-thumb" type="button" aria-label="預覽 ${w.name}"><span class="wp-tape"></span>${badge}${thumb}</button>
           <h2 class="wp-name">${w.name}</h2>${st === 'limited' ? `<p class="wp-date limited">開放下載至 ${w.until}</p>` : w.date ? `<p class="wp-date">${w.date}</p>` : ''}
           <div class="wp-actions"><button class="wp-btn" type="button">預覽</button>
@@ -166,7 +166,7 @@
       function tick(){ const d = new Date();
         document.getElementById('wpTime').textContent = d.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});
         document.getElementById('wpDate').textContent = d.toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'}); }
-      function open(w){ screen.style.backgroundImage = w.file ? `url("${w.file}")` : '';
+      function open(w){ screen.style.backgroundImage = w.file ? `url("${w.file}")${w.raw ? `, url("${w.raw}")` : ''}` : '';
         if (w.file){ dl.href = w.file; dl.removeAttribute('aria-disabled'); } else { dl.removeAttribute('href'); dl.setAttribute('aria-disabled','true'); }
         setMode('lock'); tick(); dlg.showModal(); }
       function setMode(m){ screen.classList.toggle('is-home', m === 'home');
