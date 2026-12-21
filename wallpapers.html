@@ -111,9 +111,9 @@
       const REPO = 'pichun21/phoebe-portfolio', DIR = 'assets/wallpapers';
       const TITLES = { /* 'duck.jpg': '黃色小鴨', */ };
       async function loadWallpapers(){
-        const key = 'wp-list-v1', cached = sessionStorage.getItem(key);
-        if (cached) return JSON.parse(cached);
-        const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${DIR}`);
+        const key = 'wp-list-v2';
+        try { const c = JSON.parse(sessionStorage.getItem(key)); if (c && Date.now() - c.t < 60000) return c.list; } catch (e) {}
+        const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${DIR}?t=${Date.now()}`, { cache: 'no-store' });
         if (!r.ok) throw new Error(r.status);
         const list = (await r.json())
           .filter(f => f.type === 'file' && /\.(jpe?g|png|webp)$/i.test(f.name))
@@ -126,7 +126,7 @@
                      name: TITLES[f.name] || (m ? m[2] : base).replace(/[-_]+/g, ' ') || '未命名' };
           })
           .sort((a, b) => b.date.localeCompare(a.date));
-        sessionStorage.setItem(key, JSON.stringify(list));
+        try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), list })); } catch (e) {}
         return list;
       }
       const grid = document.getElementById('wpGrid'), dlg = document.getElementById('wpDialog'),
