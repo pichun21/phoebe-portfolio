@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7f5ee" />
+  <title>手機桌布｜need to deco</title>
+  <meta name="description" content="need to deco 的插畫手機桌布，可以先預覽再下載原圖。" />
+  <meta property="og:title" content="手機桌布｜need to deco" />
+  <meta property="og:description" content="need to deco 的插畫手機桌布，可以先預覽再下載原圖。" />
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/needtodeco-mark-64.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/needtodeco-mark-192.png" />
+  <link rel="apple-touch-icon" href="assets/needtodeco-touch-180.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Iansui&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=79" />
+  <style>
+    .wp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:22px}
+    .wp-card{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 12px 14px;display:flex;flex-direction:column;gap:10px;transform:rotate(var(--tilt,0deg));transition:transform .25s,box-shadow .25s;box-shadow:0 2px 0 var(--line)}
+    .wp-card:hover{transform:rotate(0) translateY(-3px);box-shadow:0 10px 24px -14px rgba(62,54,48,.45)}
+    .wp-card:nth-child(3n+1){--tilt:-1deg}.wp-card:nth-child(3n+2){--tilt:.8deg}
+    .wp-thumb{aspect-ratio:9/19.5;border-radius:16px;overflow:hidden;background:var(--puff-soft);border:0;padding:0;cursor:zoom-in;position:relative}
+    .wp-thumb img{width:100%;height:100%;object-fit:cover}
+    .wp-thumb .ph{height:100%;border-radius:16px}
+    .wp-tape{position:absolute;top:-6px;left:50%;width:58px;height:18px;transform:translateX(-50%) rotate(-3deg);background:color-mix(in srgb,var(--sun) 60%,transparent);border-radius:2px;z-index:2}
+    .wp-name{font-family:var(--hand);font-size:18px;line-height:1.3}
+    .wp-actions{display:flex;gap:8px}
+    .wp-btn{flex:1;display:inline-flex;justify-content:center;align-items:center;border-radius:999px;padding:7px 10px;font-size:14px;border:1.5px solid var(--clay);color:var(--clay-ink);background:transparent;cursor:pointer}
+    .wp-btn.solid{background:var(--ink);border-color:var(--ink);color:var(--paper-2)}
+    .wp-btn[aria-disabled="true"]{opacity:.4;pointer-events:none}
+    .wp-dialog{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh}
+    .wp-dialog::backdrop{background:rgba(62,54,48,.55);backdrop-filter:blur(4px)}
+    .wp-stage{display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px}
+    .phone{width:min(300px,72vw);aspect-ratio:9/19.5;border-radius:44px;background:#2b2622;padding:10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+    .screen{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:var(--puff-soft) center/cover no-repeat}
+    .island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:32%;height:24px;border-radius:20px;background:#111;z-index:3}
+    .lock{position:absolute;inset:0;color:#fff;text-align:center;padding-top:16%;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+    .lock .date{font-size:13px;font-weight:500}
+    .lock .time{font-size:min(64px,15vw);font-weight:600;line-height:1.05;letter-spacing:-1px}
+    .home{position:absolute;inset:0;display:none;grid-template-columns:repeat(4,1fr);align-content:start;gap:16px 12px;padding:22% 14px 0}
+    .home i{aspect-ratio:1;border-radius:22%;background:rgba(255,255,255,.55);backdrop-filter:blur(6px)}
+    .home .dock{position:absolute;left:10px;right:10px;bottom:12px;height:64px;border-radius:24px;background:rgba(255,255,255,.35);backdrop-filter:blur(8px)}
+    .screen.is-home .lock{display:none}.screen.is-home .home{display:grid}
+    .wp-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:var(--paper-2);padding:8px;border-radius:999px}
+    .wp-tools .wp-btn{flex:none}
+    .wp-tools .wp-btn[aria-pressed="true"]{background:var(--sky-soft);border-color:var(--sky-ink);color:var(--sky-ink)}
+    .wp-date{font-size:12px;color:var(--stone);margin-top:-8px}
+    .wp-note{color:var(--clay);font-size:14px;margin-top:28px}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="need to deco 首頁">
+        <img src="assets/needtodeco-logo.png" alt="need to deco" width="1000" height="213" />
+      </a>
+      <nav class="nav" aria-label="主要導覽">
+        <a href="games.html">遊戲館</a>
+        <a href="illustrations.html" aria-current="page">插畫</a>
+        <a href="reading.html">閱讀</a>
+        <a href="tools.html">小工具</a>
+        <a href="about.html">關於我</a>
+      </nav>
+      <button class="menu-btn" aria-label="開啟選單" aria-expanded="false">選單</button>
+    </div>
+  </header>
+    <main id="top">
+    <section class="page-head shell">
+      <p class="page-en" lang="en">Wallpapers</p>
+      <h1>手機桌布</h1>
+      <p class="page-lead">把喜歡的小插畫放進手機裡。點圖片可以先看鎖定畫面和主畫面的樣子，喜歡再下載原圖。</p>
+    </section>
+    <section class="shell block">
+      <div class="wp-grid" id="wpGrid"></div>
+      <p class="wp-note">歡迎自己使用當桌布；請不要轉售或重新上傳，分享時麻煩附上 @needtodeco 🧡</p>
+    </section>
+    <dialog class="wp-dialog" id="wpDialog" aria-label="桌布預覽">
+      <div class="wp-stage">
+        <div class="phone"><div class="screen" id="wpScreen">
+          <span class="island"></span>
+          <div class="lock"><div class="date" id="wpDate"></div><div class="time" id="wpTime"></div></div>
+          <div class="home"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="dock"></span></div>
+        </div></div>
+        <div class="wp-tools">
+          <button class="wp-btn" type="button" data-mode="lock" aria-pressed="true">鎖定畫面</button>
+          <button class="wp-btn" type="button" data-mode="home" aria-pressed="false">主畫面</button>
+          <a class="wp-btn solid" id="wpDl" download>下載原圖</a>
+          <button class="wp-btn" type="button" id="wpClose">關閉</button>
+        </div>
+      </div>
+    </dialog>
+    <script>
+      /* 自動讀取 assets/wallpapers/ 資料夾，不用改這個檔案。
+         檔名格式：2026-12-21-妞妞的午後.jpg（日期-標題），新的會排前面。
+         想手動調整標題，可在下面 TITLES 加對照。 */
+      const REPO = 'pichun21/phoebe-portfolio', DIR = 'assets/wallpapers';
+      const TITLES = { /* 'duck.jpg': '黃色小鴨', */ };
+      async function loadWallpapers(){
+        const key = 'wp-list-v1', cached = sessionStorage.getItem(key);
+        if (cached) return JSON.parse(cached);
+        const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${DIR}`);
+        if (!r.ok) throw new Error(r.status);
+        const list = (await r.json())
+          .filter(f => f.type === 'file' && /\.(jpe?g|png|webp)$/i.test(f.name))
+          .map(f => {
+            const m = f.name.replace(/\.[^.]+$/, '').match(/^(\d{4}-\d{2}-\d{2})-?(.*)$/);
+            return { file: `${DIR}/${encodeURIComponent(f.name)}`, date: m ? m[1] : '',
+                     name: TITLES[f.name] || (m ? m[2] : f.name.replace(/\.[^.]+$/, '')).replace(/[-_]+/g, ' ') || '未命名' };
+          })
+          .sort((a, b) => b.date.localeCompare(a.date));
+        sessionStorage.setItem(key, JSON.stringify(list));
+        return list;
+      }
+      const grid = document.getElementById('wpGrid'), dlg = document.getElementById('wpDialog'),
+            screen = document.getElementById('wpScreen'), dl = document.getElementById('wpDl');
+      function render(WALLPAPERS){
+      if (!WALLPAPERS.length) grid.innerHTML = '<p class="wp-note">桌布整理中，敬請期待 🧡</p>';
+      WALLPAPERS.forEach(w => {
+        const c = document.createElement('article'); c.className = 'wp-card';
+        const thumb = w.file ? `<img src="${w.file}" alt="${w.name}" loading="lazy">` : `<div class="ph"><span>桌布放這裡<br>9:19.5 直式</span></div>`;
+        c.innerHTML = `<button class="wp-thumb" type="button" aria-label="預覽 ${w.name}"><span class="wp-tape"></span>${thumb}</button>
+          <h2 class="wp-name">${w.name}</h2>${w.date ? `<p class="wp-date">${w.date}</p>` : ''}
+          <div class="wp-actions"><button class="wp-btn" type="button">預覽</button>
+          <a class="wp-btn solid" ${w.file ? `href="${w.file}" download` : 'aria-disabled="true"'}>下載</a></div>`;
+        c.querySelectorAll('button').forEach(b => b.onclick = () => open(w));
+        grid.append(c);
+      });
+      }
+      grid.innerHTML = '<p class="wp-note">桌布載入中…</p>';
+      loadWallpapers().then(l => { grid.innerHTML = ''; render(l); })
+        .catch(() => { grid.innerHTML = '<p class="wp-note">桌布暫時載入不了，請稍後再重新整理一次。</p>'; });
+      function tick(){ const d = new Date();
+        document.getElementById('wpTime').textContent = d.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});
+        document.getElementById('wpDate').textContent = d.toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'}); }
+      function open(w){ screen.style.backgroundImage = w.file ? `url("${w.file}")` : '';
+        if (w.file){ dl.href = w.file; dl.removeAttribute('aria-disabled'); } else { dl.removeAttribute('href'); dl.setAttribute('aria-disabled','true'); }
+        setMode('lock'); tick(); dlg.showModal(); }
+      function setMode(m){ screen.classList.toggle('is-home', m === 'home');
+        document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m)); }
+      document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+      document.getElementById('wpClose').onclick = () => dlg.close();
+      dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    </script>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="footer-brand" href="index.html"><img src="assets/needtodeco-logo.png" alt="need to deco" width="1000" height="213" loading="lazy" /></a>
+      <p class="footer-motto" lang="en">small ideas, brighter days.</p>
+      <nav class="footer-links" aria-label="外部連結">
+        <a href="https://www.instagram.com/needtodeco/" target="_blank" rel="noreferrer">Instagram</a>
+        <a href="about.html">關於我</a>
+        <a href="#top" class="to-top" aria-label="回到最上面">↑</a>
+      </nav>
+    </div>
+    <p class="shell copyright">© 2026 need to deco. All rights reserved.</p>
+  </footer>
+  <script src="script.js?v=75"></script>
+</body>
+</html>
