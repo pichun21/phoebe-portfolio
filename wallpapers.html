@@ -118,7 +118,7 @@
         const list = (await r.json())
           .filter(f => f.type === 'file' && /\.(jpe?g|png|webp)$/i.test(f.name))
           .map(f => {
-            let base = f.name.replace(/\.[^.]+$/, ''), until = '', from = '';
+            let base = f.name.replace(/(\.(jpe?g|png|webp))+$/i, ''), until = '', from = '';
             base = base.replace(/[_-]限時至(\d{4}-\d{2}-\d{2})/, (_, d) => { until = d; return ''; })
                        .replace(/[_-]開放(\d{4}-\d{2}-\d{2})/, (_, d) => { from = d; return ''; });
             const m = base.match(/^(\d{4}-\d{2}-\d{2})-?(.*)$/);
