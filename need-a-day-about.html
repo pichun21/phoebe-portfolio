@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>need a day. 日子拍貼所｜把今天，留給以後</title>
+<meta name="description" content="need a day. 日子拍貼所是一台放在瀏覽器裡的拍貼機：拍一到四張，選主題、貼貼紙、寫幾個字，印成一條相片。照片不上傳。">
+<meta property="og:title" content="need a day. 日子拍貼所">
+<meta property="og:description" content="把今天，留給以後。拍一到四張，貼上貼紙，印成一條相片。">
+<meta property="og:image" content="https://needtodeco.com/assets/need-a-day-card.webp?v=3">
+<meta name="theme-color" content="#a9d6e6">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/needtodeco-mark-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#a9d6e6;--grass:#e3e9c6;--paper:#fffdf7;--cream:#fbf5e6;--butter:#f5d46b;--ink:#4a3d31;--soft:#6f6052;--red:#b83a2e;
+  --body:Huninn,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;--en:Caprasimo,Georgia,serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.8 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:400;line-height:1.35}
+h2{font-size:clamp(27px,4.6vw,40px);letter-spacing:.04em}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.en{font-family:var(--en);color:var(--red);font-size:15px;letter-spacing:.02em;line-height:1.4}
+.lead{color:var(--soft);margin-top:10px;font-size:17px}
+.mid{text-align:center;max-width:640px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 28px;border-radius:16px;text-decoration:none;font-size:17px;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.go{background:var(--red);color:#fff}
+.go:hover{background:#a23126}
+.alt{background:var(--paper);box-shadow:inset 0 0 0 2px #4a3d3126}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+.top{position:sticky;top:0;z-index:20;background:var(--sky)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:62px}
+.top .name{font-size:18px;text-decoration:none;white-space:nowrap}
+.top .back{margin-left:auto;font-size:15px;text-decoration:none;padding:10px 0}
+.top .back:hover{text-decoration:underline;text-underline-offset:4px}
+.top .btn{min-height:42px;padding:6px 18px;font-size:15px;border-radius:13px}
+
+.hero{background:var(--sky);text-align:center;padding-top:22px;overflow:hidden}
+.hero h1 img{width:clamp(270px,42vw,440px);margin:0 auto}
+.hero .sub{font-size:19px;letter-spacing:.4em;text-indent:.4em}
+.hero .say{font-size:clamp(24px,4vw,34px);letter-spacing:.06em;line-height:1.5;margin-top:14px}
+.hero .lead{color:var(--ink)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px}
+.hero .wrap{position:relative;z-index:1}
+.scene{width:100%;height:auto;min-height:330px;object-fit:cover;object-position:50% 100%;margin-top:clamp(-120px,calc(70px - 11vw),6px)}
+
+.themes{background:var(--grass);padding:44px 0 72px}
+.rail{display:flex;gap:26px;margin-top:36px;list-style:none;padding:0 0 6px}
+.rail li{flex:1;min-width:0;text-align:center}
+.rail img{width:100%;box-shadow:0 10px 22px #4a3d3130}
+.rail li:nth-child(odd) img{transform:rotate(-1.6deg)}
+.rail li:nth-child(even) img{transform:rotate(1.4deg)}
+.rail h3{font-size:21px;margin-top:20px}
+.rail p{font-size:15px;color:var(--soft);line-height:1.65;margin-top:4px}
+
+.how{padding:76px 0 40px}
+.step{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding:44px 0}
+.step:nth-of-type(even) .pic{order:2}
+.step h3{font-size:clamp(23px,3.4vw,30px);margin:2px 0 12px}
+.step .no{font-family:var(--en);font-size:44px;line-height:1;color:var(--red)}
+.step p{color:var(--soft)}
+.step ul{margin:14px 0 0;padding:0;list-style:none}
+.step li{position:relative;padding:5px 0 5px 24px;color:var(--soft)}
+.step li::before{content:"";position:absolute;left:2px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--butter);box-shadow:inset 0 0 0 2px #c99f38}
+.pic{display:flex;justify-content:center;gap:16px;align-items:flex-start}
+.pic img{width:min(100%,280px);border-radius:32px;border:9px solid var(--ink);box-shadow:0 18px 36px #4a3d3130}
+.duo img{width:calc(50% - 8px);max-width:236px;border-width:7px;border-radius:26px}
+.duo img:last-child{margin-top:44px}
+
+.lay{background:var(--butter);padding:70px 0 76px}
+.sizes{display:grid;grid-template-columns:.72fr 1fr 1fr 1fr;gap:26px;align-items:end;margin-top:34px;list-style:none;padding:0}
+.sizes img{width:100%;box-shadow:0 8px 18px #4a3d3138}
+.sizes p{text-align:center;margin-top:14px;font-size:18px}
+.sizes small{display:block;font-size:15px;color:#5d4a22;line-height:1.5}
+
+.more{padding:76px 0}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px;margin-top:26px}
+.feat div{padding:20px 0;border-top:2px dotted #cdbf9f}
+.feat h3{font-size:19px}
+.feat p{font-size:15.5px;color:var(--soft);line-height:1.7;margin-top:4px}
+
+.start{background:var(--red);color:#fff3e4;padding:66px 0 70px}
+.start .en{color:var(--butter)}
+.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:20px 56px;margin:24px 0 30px}
+.cols h3{font-size:20px;margin-bottom:6px}
+.cols ol{margin:0;padding-left:22px}
+.cols li{padding:3px 0}
+.start .btn{background:var(--paper);color:var(--red)}
+.priv{padding:60px 0 64px}
+.priv .lead{max-width:720px}
+footer{background:var(--grass);padding:30px 0 34px;text-align:center;font-size:15px;color:var(--soft)}
+footer .en{font-size:17px;color:var(--ink);margin-bottom:4px}
+
+@media(max-width:820px){
+  .step{grid-template-columns:minmax(0,1fr);gap:26px;padding:34px 0}
+  .step:nth-of-type(even) .pic{order:0}
+  .pic img{width:min(74%,280px)}.duo img{width:calc(50% - 8px)}
+  .feat,.cols{grid-template-columns:minmax(0,1fr)}
+  .sizes{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px}
+  .sizes li:first-child img{width:72%;margin:0 auto}
+  .themes .wrap{padding-right:0}.themes .mid{padding-right:20px}
+  .rail{overflow-x:auto;scroll-snap-type:x mandatory;gap:22px;padding:8px 20px 14px 6px}
+  .rail li{flex:0 0 58%;max-width:240px;scroll-snap-align:center}
+}
+@media(max-width:480px){.top .back{font-size:14px}.top .wrap{gap:10px}.top .btn{padding:6px 14px}.hero .cta .btn{flex:1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="name" href="#top">日子拍貼所</a>
+  <a class="back" href="tools.html">← 回到作品集</a>
+  <a class="btn go" href="need-a-day/">開始拍</a>
+</div></header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <h1><img src="assets/need-a-day/logo.webp" width="960" height="345" alt="need a day."></h1>
+    <p class="sub">日子拍貼所</p>
+    <p class="say">把今天，留給以後。</p>
+    <p class="lead">一台放在瀏覽器裡的拍貼機。拉開布簾，拍幾張，貼上貼紙，帶一條相片回家。</p>
+    <div class="cta"><a class="btn go" href="need-a-day/">開始拍照</a><a class="btn alt" href="#how">看看怎麼用</a></div>
+  </div>
+  <img class="scene" src="assets/need-a-day/scene.webp" width="2000" height="1100" alt="街角的奶油黃拍貼亭，屋頂長滿小花，藍白條紋布簾下站著一隻捲毛小狗">
+</section>
+
+<section class="themes"><div class="wrap">
+  <div class="mid"><p class="en">Five kinds of days</p><h2>五種日子，五種樣子</h2><p class="lead">選好主題，亭子的屋頂、相紙、標語和貼紙都會一起換。</p></div>
+  <ul class="rail">
+    <li><img src="assets/need-a-day/strip-xmas.webp" width="420" height="1060" alt="聖誕主題的三格相片，深綠相紙配雪花、聖誕樹和禮物" loading="lazy"><h3>聖誕</h3><p>屋頂積了雪，雪花和鈴鐺都準備好了。</p></li>
+    <li><img src="assets/need-a-day/strip-eve.webp" width="420" height="1060" alt="跨年主題的三格相片，深藍相紙配煙火、香檳和時鐘" loading="lazy"><h3>跨年</h3><p>夜空、煙火和倒數時鐘，迎接一月一日。</p></li>
+    <li><img src="assets/need-a-day/strip-year.webp" width="420" height="1060" alt="新年主題的三格相片，紅色相紙配燈籠、梅花和橘子" loading="lazy"><h3>新年</h3><p>紅瓦屋簷下，貼上燈籠、梅花和橘子。</p></li>
+    <li><img src="assets/need-a-day/strip-bday.webp" width="420" height="1060" alt="生日主題的三格相片，粉紅相紙配蛋糕、皇冠和數字三的蠟燭" loading="lazy"><h3>生日</h3><p>填上壽星幾歲，蠟燭就會變成那個數字。</p></li>
+    <li><img src="assets/need-a-day/strip-day.webp" width="420" height="1060" alt="日常主題的三格相片，米白相紙配太陽、小花、愛心和日期郵戳" loading="lazy"><h3>日常</h3><p>沒有節日的日子，也很值得留下來。</p></li>
+  </ul>
+</div></section>
+
+<section class="how" id="how"><div class="wrap">
+  <div class="mid"><p class="en">How it works</p><h2>從拉開布簾，到印出來</h2></div>
+
+  <article class="step">
+    <div class="pic"><img src="assets/need-a-day/shot-home.webp" width="620" height="1272" alt="首頁畫面，選了日常主題和三張" loading="lazy"></div>
+    <div><span class="no">1</span><h3>選主題，決定拍幾張</h3><p>挑一個今天的主題，再選要拍一張、兩張、三張還是四張。</p>
+      <ul><li>不想現拍，就從相簿挑照片</li><li>挑幾張，就自動排成幾格</li></ul></div>
+  </article>
+
+  <article class="step">
+    <div class="pic"><img src="assets/need-a-day/shot-shoot.webp" width="620" height="1272" alt="拍照畫面，正在倒數第二張" loading="lazy"></div>
+    <div><span class="no">2</span><h3>看鏡頭，三、二、一</h3><p>按下「開拍」就會倒數連拍，中間不用再按。</p>
+      <ul><li>倒數可以選 3 秒、5 秒或 10 秒</li><li>前後鏡頭隨時切換</li><li>有一格沒拍好，可以只重拍那一格</li></ul></div>
+  </article>
+
+  <article class="step">
+    <div class="pic duo"><img src="assets/need-a-day/shot-stick.webp" width="620" height="1272" alt="貼紙畫面，生日主題的十款貼紙" loading="lazy"><img src="assets/need-a-day/shot-text.webp" width="620" height="1272" alt="文字畫面，可以改標語、壽星、日期樣式和字型" loading="lazy"></div>
+    <div><span class="no">3</span><h3>慢慢裝飾</h3><p>貼紙點一下就貼上，再拖到喜歡的位置。文字、相紙和顏色也都能改。</p>
+      <ul><li>每個主題各有 10 款貼紙</li><li>4 款中文字型、4 款英文字型自由搭配</li><li>日期有報頭、票根、郵戳三種樣子</li><li>相紙顏色可以自己調</li></ul></div>
+  </article>
+
+  <article class="step">
+    <div class="pic"><img src="assets/need-a-day/shot-done.webp" width="620" height="1272" alt="完成畫面，一條三格相片從出片口印出來" loading="lazy"></div>
+    <div><span class="no">4</span><h3>印出來，帶回家</h3><p>按下「印出來」，相片會從出片口一格一格滑出來，再存進手機。</p>
+      <ul><li>點一下相片可以放大看</li><li>想再改，按「再改一下」就能回去</li><li>兩個人一起拍，可以一次印兩份</li></ul></div>
+  </article>
+</div></section>
+
+<section class="lay"><div class="wrap">
+  <div class="mid"><h2>一張也好，四張也好</h2><p class="lead" style="color:#5d4a22">每種張數都有兩種排法，這裡先放其中一種。</p></div>
+  <ul class="sizes">
+    <li><img src="assets/need-a-day/lay-1.webp" width="360" height="592" alt="一張照片的直幅排法" loading="lazy"><p>一張<small>直幅、橫幅</small></p></li>
+    <li><img src="assets/need-a-day/lay-2.webp" width="560" height="330" alt="兩張照片的左右排法" loading="lazy"><p>兩張<small>左右、上下</small></p></li>
+    <li><img src="assets/need-a-day/lay-3.webp" width="560" height="636" alt="三張照片的一大兩小排法" loading="lazy"><p>三張<small>一大兩小、直式</small></p></li>
+    <li><img src="assets/need-a-day/lay-4.webp" width="560" height="534" alt="四張照片的田字排法" loading="lazy"><p>四張<small>田字、直式</small></p></li>
+  </ul>
+</div></section>
+
+<section class="more"><div class="wrap">
+  <div class="mid"><p class="en">Little things</p><h2>一些小地方</h2></div>
+  <div class="feat">
+    <div><h3>出片的聲音</h3><p>印相片時會聽到機器送紙，最後「叮咚」一聲。不想要聲音也能關掉。</p></div>
+    <div><h3>濾鏡再細調</h3><p>除了黑白、暖底片這些濾鏡，還能自己拉亮度、冷暖、褪色和顆粒。</p></div>
+    <div><h3>換主題不怕弄丟</h3><p>每個主題各自記得你貼好的貼紙，換過去再換回來，都還在原位。</p></div>
+    <div><h3>看得清楚小字</h3><p>改文字時會自動放大到相片底部，也可以用兩指放大來看。</p></div>
+    <div><h3>照片怎麼擺都行</h3><p>每一格都能放大、拖曳，讓臉剛好在中間。</p></div>
+    <div><h3>打開就是當季</h3><p>接近聖誕、跨年或過年時，會先幫你選好那個主題。</p></div>
+  </div>
+</div></section>
+
+<section class="start"><div class="wrap">
+  <p class="en">Ready?</p><h2>現在就拍一條</h2>
+  <div class="cols">
+    <div><h3>用手機拍</h3><ol><li>用 Safari 或 Chrome 打開日子拍貼所</li><li>按「開始拍照」，允許使用相機</li><li>拍好、裝飾好，按「印出來」再儲存</li></ol></div>
+    <div><h3>相機打不開？</h3><p>從 IG 或 LINE 點進來時，相機有時會被擋住。改用 Safari 或 Chrome 開啟就好，也可以直接從相簿挑照片。</p></div>
+  </div>
+  <a class="btn" href="need-a-day/">打開日子拍貼所</a>
+</div></section>
+
+<section class="priv"><div class="wrap">
+  <h2>照片只留在你手上</h2>
+  <p class="lead">不用下載，也不用註冊。拍照、裝飾和合成都在你自己的裝置上完成，照片不會上傳。關掉網頁後照片就不會保留，喜歡的記得先存下來。</p>
+</div></section>
+</main>
+
+<footer><div class="wrap"><p class="en" lang="en">Every day is worth remembering.</p>need a day. 日子拍貼所，由 <a href="index.html">need to deco.</a> 製作</div></footer>
+</body>
+</html>
