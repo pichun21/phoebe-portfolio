@@ -67,13 +67,22 @@
     .wp-series-meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;color:var(--clay-ink);margin-top:4px}
     .wp-series-tag{background:#d9694a;color:#fff;border-radius:999px;padding:3px 12px;font-weight:500}
     .wp-series-tag.ended{background:rgba(62,54,48,.82)}.wp-series-tag.soon{background:var(--sky-ink)}
-    .wp-all{flex:none;padding:9px 20px}
-    .wp-row{display:grid;grid-auto-flow:column;grid-auto-columns:170px;gap:18px;overflow-x:auto;padding:8px 4px 18px;scroll-snap-type:x mandatory;scrollbar-width:thin}
-    .wp-row .wp-card{scroll-snap-align:start}
+    .wp-row{display:none;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px;padding:12px 2px 18px;scroll-margin-top:90px}
+    .wp-series.open .wp-row{display:grid}
+    .wp-series.has-cover{display:grid;grid-template-columns:minmax(180px,260px) 1fr;column-gap:28px;align-items:center}
+    .wp-series.has-cover .wp-row{grid-column:1/-1}
+    .wp-series.has-cover .wp-series-head{margin:0;align-self:center}
+    .wp-cover{border:0;padding:0;background:none;cursor:pointer;border-radius:20px;overflow:hidden;box-shadow:0 14px 30px -18px rgba(62,54,48,.6);transform:rotate(-1.5deg);transition:transform .25s;margin-bottom:16px}
+    .wp-cover:hover{transform:rotate(0) scale(1.02)}
+    .wp-cover img{width:100%;aspect-ratio:9/16;object-fit:cover}
+    .wp-series-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .wp-series-btns .wp-btn{flex:none;padding:10px 22px;font-size:15px}
     .wp-series .wp-card.is-limited{border:1px solid var(--line);background:var(--paper-2)}
     .wp-series .wp-badge{display:none}
     .wp-series .wp-date.limited{display:none}
-    @media (max-width:560px){.wp-row{grid-auto-columns:150px}.wp-series{padding:18px 14px 4px}}
+    @media (max-width:560px){.wp-series{padding:18px 14px 4px}.wp-row{grid-template-columns:1fr 1fr;gap:12px}
+      .wp-series.has-cover{display:block}.wp-cover{display:block;width:78%;margin:0 auto 18px}
+      .wp-series-btns .wp-open{flex:1}}
     .wp-note{color:var(--clay);font-size:14px;margin-top:28px}
   </style>
 </head>
@@ -187,13 +196,18 @@
       units.forEach(u => {
         if (!u.series) return grid.append(card(u.items[0]));
         u.items.sort((a, b) => a.order - b.order);
+        const cover = u.items.find(w => w.name === '封面'); u.items = u.items.filter(w => w !== cover);
         const w0 = u.items[0], st = status(w0), sec = document.createElement('section');
         sec.className = 'wp-series is-' + st;
         const info = st === 'limited' ? `<span class="wp-series-tag">限時下載・${daysLeft(w0) <= 1 ? '今天最後一天' : '剩 ' + daysLeft(w0) + ' 天'}</span><span>開放下載至 ${w0.until}</span>`
                    : st === 'ended' ? `<span class="wp-series-tag ended">下載已結束</span>` : st === 'soon' ? `<span class="wp-series-tag soon">${w0.from.slice(5).replace('-', '/')} 公開</span>` : '';
-        sec.innerHTML = `<header class="wp-series-head"><div><p class="wp-series-en" lang="en">series</p><h2>${u.series}</h2>
-          <p class="wp-series-meta">${info}<span>共 ${u.items.length} 張</span></p></div>
-          ${st === 'limited' || st === 'normal' ? '<button class="wp-btn solid wp-all" type="button">整組下載</button>' : ''}</header><div class="wp-row"></div>`;
+        sec.innerHTML = `${cover && st !== 'soon' ? `<button class="wp-cover" type="button" aria-label="展開 ${u.series}"><img src="${cover.file}" alt="${u.series} 封面" onerror="if(this.dataset.raw){this.src=this.dataset.raw;this.dataset.raw=''}" data-raw="${cover.raw || ''}"></button>` : ''}<header class="wp-series-head"><div><p class="wp-series-en" lang="en">series</p><h2>${u.series}</h2>
+          <p class="wp-series-meta">${info}<span>共 ${u.items.length} 張</span></p>
+          <div class="wp-series-btns">${cover && st !== 'soon' ? `<button class="wp-btn solid wp-open" type="button">看全部 ${u.items.length} 款 ↓</button>` : ''}
+          ${st === 'limited' || st === 'normal' ? '<button class="wp-btn wp-all" type="button">整組下載</button>' : ''}</div></div></header><div class="wp-row"></div>`;
+        if (!cover || st === 'soon') sec.classList.add('open'); else sec.classList.add('has-cover');
+        const toggle = () => { const o = sec.classList.toggle('open'); const b = sec.querySelector('.wp-open'); if (b) b.textContent = o ? '收起 ↑' : `看全部 ${u.items.length} 款 ↓`; if (o) sec.querySelector('.wp-row').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+        sec.querySelectorAll('.wp-open, .wp-cover').forEach(b => b.onclick = toggle);
         const row = sec.querySelector('.wp-row');
         if (st === 'soon') row.append(card(w0)); else u.items.forEach(w => row.append(card(w)));
         const all = sec.querySelector('.wp-all');
