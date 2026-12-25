@@ -58,6 +58,22 @@
     .wp-soon-en{font-family:var(--en);font-size:20px;color:var(--sky-ink);line-height:1}
     .wp-soon strong{font-family:var(--hand);font-weight:400;font-size:26px;line-height:1.2}
     .wp-soon div span:last-child{font-size:13px;color:var(--clay-ink)}
+    .wp-series{grid-column:1/-1;background:var(--paper-2);border:1.5px solid var(--line);border-radius:var(--r-lg);padding:22px 22px 8px}
+    .wp-series.is-limited{background:#fff6ef;border-color:#e8a48c}
+    .wp-series.is-ended{opacity:.75}
+    .wp-series-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+    .wp-series-en{font-family:var(--en);font-size:20px;color:var(--sky-ink);line-height:1}
+    .wp-series-head h2{font-size:28px;line-height:1.3}
+    .wp-series-meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;color:var(--clay-ink);margin-top:4px}
+    .wp-series-tag{background:#d9694a;color:#fff;border-radius:999px;padding:3px 12px;font-weight:500}
+    .wp-series-tag.ended{background:rgba(62,54,48,.82)}.wp-series-tag.soon{background:var(--sky-ink)}
+    .wp-all{flex:none;padding:9px 20px}
+    .wp-row{display:grid;grid-auto-flow:column;grid-auto-columns:170px;gap:18px;overflow-x:auto;padding:8px 4px 18px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+    .wp-row .wp-card{scroll-snap-align:start}
+    .wp-series .wp-card.is-limited{border:1px solid var(--line);background:var(--paper-2)}
+    .wp-series .wp-badge{display:none}
+    .wp-series .wp-date.limited{display:none}
+    @media (max-width:560px){.wp-row{grid-auto-columns:150px}.wp-series{padding:18px 14px 4px}}
     .wp-note{color:var(--clay);font-size:14px;margin-top:28px}
   </style>
 </head>
@@ -107,11 +123,12 @@
          檔名格式：2026-12-21-妞妞的午後.jpg（日期-標題），新的會排前面。
          排程公開：檔名加「_開放2026-12-25」，那天之前只顯示預告卡（不會載入圖片）。
          限時下載：檔名最後加「_限時至2026-12-31」，過了那天就自動關閉下載。
+         系列：檔名寫「日期-系列名__01-單張標題」，同系列會放在同一區，依編號排序。
          想手動調整標題，可在下面 TITLES 加對照。 */
       const REPO = 'pichun21/phoebe-portfolio', DIR = 'assets/wallpapers';
       const TITLES = { /* 'duck.jpg': '黃色小鴨', */ };
       async function loadWallpapers(){
-        const key = 'wp-list-v3';
+        const key = 'wp-list-v4';
         try { const c = JSON.parse(sessionStorage.getItem(key)); if (c && Date.now() - c.t < 60000) return c.list; } catch (e) {}
         const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${DIR}?t=${Date.now()}`, { cache: 'no-store' });
         if (!r.ok) throw new Error(r.status);
@@ -122,8 +139,10 @@
             base = base.replace(/[_-]限時至(\d{4}-\d{2}-\d{2})/, (_, d) => { until = d; return ''; })
                        .replace(/[_-]開放(\d{4}-\d{2}-\d{2})/, (_, d) => { from = d; return ''; });
             const m = base.match(/^(\d{4}-\d{2}-\d{2})-?(.*)$/);
-            return { file: `${DIR}/${encodeURIComponent(f.name)}`, date: from || (m ? m[1] : ''), until, from, raw: f.download_url,
-                     name: TITLES[f.name] || (m ? m[2] : base).replace(/[-_]+/g, ' ') || '未命名' };
+            let rest = m ? m[2] : base, series = '', order = 0;
+            if (rest.includes('__')) { [series, rest] = rest.split('__'); const o = rest.match(/^(\d+)[-_](.*)$/); if (o) { order = +o[1]; rest = o[2]; } }
+            return { series, order, file: `${DIR}/${encodeURIComponent(f.name)}`, date: from || (m ? m[1] : ''), until, from, raw: f.download_url,
+                     name: TITLES[f.name] || rest.replace(/[-_]+/g, ' ') || '未命名' };
           })
           .sort((a, b) => b.date.localeCompare(a.date));
         try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), list })); } catch (e) {}
@@ -136,16 +155,13 @@
       const daysTo = d => Math.round((new Date(d + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5);
       const daysLeft = w => Math.round((new Date(w.until + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5) + 1;
       const rank = { soon: 0, limited: 1, normal: 2, ended: 3 };
-      function render(WALLPAPERS){
-      WALLPAPERS = [...WALLPAPERS].sort((a, b) => rank[status(a)] - rank[status(b)]);
-      if (!WALLPAPERS.length) grid.innerHTML = '<p class="wp-note">桌布整理中，敬請期待 🧡</p>';
-      WALLPAPERS.forEach(w => {
+      function card(w){
         const st = status(w);
         if (st === 'soon') {
           const n = daysTo(w.from), c = document.createElement('article'); c.className = 'wp-card is-soon';
           c.innerHTML = `<div class="wp-thumb wp-soon"><span class="wp-tape"></span><div><span class="wp-soon-en" lang="en">coming soon</span><strong>${n <= 1 ? '明天' : n + ' 天後'}</strong><span>${w.from.slice(5).replace('-', '/')} 公開</span></div></div>
             <h2 class="wp-name">新桌布準備中</h2><div class="wp-actions"><span class="wp-btn" aria-disabled="true">敬請期待</span></div>`;
-          grid.append(c); return;
+          return c;
         }
         const c = document.createElement('article'); c.className = 'wp-card is-' + st;
         const badge = st === 'limited' ? `<span class="wp-badge">限時下載・${daysLeft(w) <= 1 ? '今天最後一天' : '剩 ' + daysLeft(w) + ' 天'}</span>`
@@ -157,7 +173,35 @@
           <a class="wp-btn solid" ${w.file && st !== 'ended' ? `href="${w.file}" download` : 'aria-disabled="true"'}>下載</a></div>`;
         if (st === 'ended') c.querySelectorAll('button').forEach(b => b.disabled = true);
         else c.querySelectorAll('button').forEach(b => b.onclick = () => open(w));
-        grid.append(c);
+        return c;
+      }
+      function render(WALLPAPERS){
+      if (!WALLPAPERS.length) { grid.innerHTML = '<p class="wp-note">桌布整理中，敬請期待 🧡</p>'; return; }
+      const units = [], groups = {};
+      WALLPAPERS.forEach(w => {
+        if (!w.series) return units.push({ items: [w] });
+        if (!groups[w.series]) units.push(groups[w.series] = { series: w.series, items: [] });
+        groups[w.series].items.push(w);
+      });
+      units.sort((a, b) => rank[status(a.items[0])] - rank[status(b.items[0])]);
+      units.forEach(u => {
+        if (!u.series) return grid.append(card(u.items[0]));
+        u.items.sort((a, b) => a.order - b.order);
+        const w0 = u.items[0], st = status(w0), sec = document.createElement('section');
+        sec.className = 'wp-series is-' + st;
+        const info = st === 'limited' ? `<span class="wp-series-tag">限時下載・${daysLeft(w0) <= 1 ? '今天最後一天' : '剩 ' + daysLeft(w0) + ' 天'}</span><span>開放下載至 ${w0.until}</span>`
+                   : st === 'ended' ? `<span class="wp-series-tag ended">下載已結束</span>` : st === 'soon' ? `<span class="wp-series-tag soon">${w0.from.slice(5).replace('-', '/')} 公開</span>` : '';
+        sec.innerHTML = `<header class="wp-series-head"><div><p class="wp-series-en" lang="en">series</p><h2>${u.series}</h2>
+          <p class="wp-series-meta">${info}<span>共 ${u.items.length} 張</span></p></div>
+          ${st === 'limited' || st === 'normal' ? '<button class="wp-btn solid wp-all" type="button">整組下載</button>' : ''}</header><div class="wp-row"></div>`;
+        const row = sec.querySelector('.wp-row');
+        if (st === 'soon') row.append(card(w0)); else u.items.forEach(w => row.append(card(w)));
+        const all = sec.querySelector('.wp-all');
+        if (all) all.onclick = async () => {
+          if (!confirm(`要一次下載 ${u.items.length} 張桌布嗎？瀏覽器可能會詢問是否允許下載多個檔案。`)) return;
+          for (const w of u.items) { const a = document.createElement('a'); a.href = w.file; a.download = ''; document.body.append(a); a.click(); a.remove(); await new Promise(r => setTimeout(r, 500)); }
+        };
+        grid.append(sec);
       });
       }
       grid.innerHTML = '<p class="wp-note">桌布載入中…</p>';
