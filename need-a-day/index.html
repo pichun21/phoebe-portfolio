@@ -513,13 +513,19 @@ function showAdj(){const v=ADJ[ak],r=$('aval');$('aname').textContent=v[0];r.min
 seg('adjs',v=>{ak=v;showAdj()});
 $('aval').oninput=e=>{adj[ak]=+e.target.value;showAdj();draw()};
 $('areset').onclick=()=>{for(const k in ADJ)adj[k]=ADJ[k][2];showAdj();draw()};showAdj();
-let mine=[];try{mine=JSON.parse(localStorage.getItem('booth-papers')||'[]').filter(c=>/^#[0-9a-f]{6}$/.test(c)).slice(0,4)}catch{}
+/* 幾乎一樣的顏色只留一個 */
+const near=(a,b)=>{const v=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),x=v(a),y=v(b);return Math.hypot(...x.map((n,i)=>n-y[i]))<26};
+const tidy=a=>a.filter((c,i)=>!a.slice(0,i).some(q=>near(q,c))).slice(0,4);
+let mine=[];try{mine=tidy(JSON.parse(localStorage.getItem('booth-papers')||'[]').filter(c=>/^#[0-9a-f]{6}$/.test(c)))}catch{}
+/* 手機的調色盤在拖動時會一直回報 change，所以記住打開前的清單，同一次選色只佔一格 */
+let before=mine;
 function paintPapers(){const now=paper||T().paper;$('mine').innerHTML=mine.map(swatch).join('');[...$('papers').querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===now))}
 const swatch=c=>`<button class="sw" data-v="${c}" style="background:${c}" aria-label="相紙顏色 ${c}"></button>`;
 $('papers').innerHTML='<label class="sw own"><input type="color" id="own" value="#f6c9a0" aria-label="自訂相紙顏色"><svg width="20" height="20" viewBox="0 0 20 20" stroke="#4a3d31" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></label><span id="mine"></span>'+PAPERS.map(swatch).join('');
 $('papers').addEventListener('click',e=>{const b=e.target.closest('button');if(b){paper=b.dataset.v;$('own').value=paper;paintPapers();draw()}});
+$('own').addEventListener('click',()=>{before=mine});
 $('own').addEventListener('input',e=>{paper=e.target.value;paintPapers();draw()});
-$('own').addEventListener('change',e=>{const c=e.target.value;paper=c;if(!PAPERS.includes(c))mine=[c,...mine.filter(q=>q!==c)].slice(0,4);try{localStorage.setItem('booth-papers',JSON.stringify(mine))}catch{}paintPapers();draw()});
+$('own').addEventListener('change',e=>{const c=e.target.value;paper=c;mine=PAPERS.includes(c)?before:tidy([c,...before]);try{localStorage.setItem('booth-papers',JSON.stringify(mine))}catch{}paintPapers();draw()});
 seg('lay',v=>{if(v===lay)return;const from=geo();lay=v;reflow(from);sync();draw()});
 function paintStk(){$('stks').replaceChildren(...T().set.map(k=>{const s=S[k],b=document.createElement('button');b.className='stk';b.setAttribute('aria-label','貼上'+s[0]);const c=mk(168,168),x=c.getContext('2d');x.translate(84,84);x.scale(1.5,1.5);s[1](x);b.append(c);b.onclick=()=>{const g=geo(),[a,y,w,h]=g.c(sel);stk.push({k,x:a+w*(.3+Math.random()*.4),y:y+h*(.3+Math.random()*.4),s:1.5,r:0});ss=stk.length-1;sync();draw()};return b}))}
 $('ssize').oninput=e=>{stk[ss].s=+e.target.value;stk[ss].auto=0;draw()};
