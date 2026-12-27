@@ -418,13 +418,41 @@ const DATES={
 let ds='head';
 /* 單張拍立得的相紙就是白框本身，沒挑顏色時用經典白 */
 const paperNow=()=>paper||(lay==='pola'&&N===1?'#fdfbf5':T().paper);
+/* ───── 拍立得相紙的質地：細霧面顆粒、斜斜的柔光、紙邊厚度 ─────
+   GRAIN 越大顆粒越明顯，0 就是平滑 */
+const GRAIN=1;let grainT;
+function grainTile(){
+ if(grainT)return grainT;const n=512,H=new Float32Array(n*n);let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ for(const[cs,amp]of[[4,1],[8,.55]]){const m=n/cs,G=Float32Array.from({length:m*m},rnd),f=t=>t*t*(3-2*t);
+  for(let y=0;y<n;y++){const gy=y/cs|0,ty=f(y/cs-gy),r0=gy*m,r1=(gy+1)%m*m;
+   for(let q=0;q<n;q++){const gx=q/cs|0,tx=f(q/cs-gx),g1=(gx+1)%m,a=G[r0+gx]+(G[r0+g1]-G[r0+gx])*tx,b=G[r1+gx]+(G[r1+g1]-G[r1+gx])*tx;H[y*n+q]+=amp*(a+(b-a)*ty)}}}
+ const c=document.createElement('canvas');c.width=c.height=n;const k=c.getContext('2d'),I=k.createImageData(n,n),d=I.data;
+ for(let y=0;y<n;y++)for(let q=0;q<n;q++){ /* 光從左上來：迎光面亮、背光面暗 */
+  const e=H[y*n+q]-H[(y+2)%n*n+(q+2)%n],v=e*40*GRAIN+(rnd()-.5)*9*GRAIN,i=(y*n+q)*4;
+  if(v>0){d[i]=d[i+1]=d[i+2]=255;d[i+3]=Math.min(150,v*2.6)}else{d[i]=74;d[i+1]=58;d[i+2]=42;d[i+3]=Math.min(60,-v*.8)}}
+ k.putImageData(I,0,0);return grainT=c}
+function stock(x,X,Y,W,H,rad){
+ x.save();x.beginPath();x.roundRect(X,Y,W,H,rad);x.clip();
+ const l=x.createLinearGradient(X,Y,X+W*.9,Y+H);[[0,'#ffffff66'],[.35,'#ffffff00'],[.62,'#5a463008'],[1,'#5a463014']].forEach(q=>l.addColorStop(...q));x.fillStyle=l;x.fillRect(X,Y,W,H);
+ const p=x.createPattern(grainTile(),'repeat');p.setTransform(new DOMMatrix().translate(X,Y).scale(.42));x.fillStyle=p;x.fillRect(X,Y,W,H);
+ /* 紙邊：左上受光、右下轉暗 */
+ const e=(c,dx,dy,w)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.roundRect(X+dx,Y+dy,W,H,rad);x.stroke()};
+ e('#5a463012',-2,-2,9);e('#5a463030',-.6,-.6,3);e('#ffffffb0',1.4,1.4,2.4);
+ x.restore()}
+/* 照片嵌在紙裡：窗口四周有一圈壓痕 */
+function dent(x,a,b,w,h){
+ x.lineWidth=5;x.strokeStyle='#5a463014';x.strokeRect(a-2.5,b-2.5,w+5,h+5);
+ x.lineWidth=2;x.beginPath();x.moveTo(a-1,b+h+1);x.lineTo(a-1,b-1);x.lineTo(a+w+1,b-1);x.strokeStyle='#5a463040';x.stroke();
+ x.beginPath();x.moveTo(a+w+1.5,b-1);x.lineTo(a+w+1.5,b+h+1.5);x.lineTo(a-1,b+h+1.5);x.strokeStyle='#ffffffc0';x.stroke()}
 function render(x,sc,ui,ox=0,oy=0,qs=sc){
  const g=geo(),bg=paperNow(),ink=inkOn(bg);
  x.setTransform(sc,0,0,sc,ox,oy);x.fillStyle=bg;x.fillRect(0,0,g.W,g.H);
+ if(lay==='pola'&&N===1)stock(x,0,0,g.W,g.H,0);
  for(let i=0;i<N;i++){const[a,b,CW,CH,rot]=g.c(i),c=cell(i,qs),pola=lay==='pola';
   x.save();if(rot){const mx=a+CW/2,my=b+CH/2+CHIN/2-PAD/2;x.translate(mx,my);x.rotate(rot);x.translate(-mx,-my)}
   if(pola&&N>1){x.save();x.shadowColor='#2a1d1255';x.shadowBlur=22*sc;x.shadowOffsetY=9*sc;x.fillStyle='#fdfbf5';x.beginPath();x.roundRect(a-PAD,b-PAD,CW+PAD*2,PAD+CH+CHIN,5);x.fill();x.restore();
-   x.strokeStyle='#4a3d3118';x.lineWidth=1.5;x.stroke()}
+   stock(x,a-PAD,b-PAD,CW+PAD*2,PAD+CH+CHIN,5)}
+  if(pola)dent(x,a,b,CW,CH);
   const ink=pola&&N>1?'#4a3d31':inkOn(bg);
   if(c)x.drawImage(c,a,b,CW,CH);
   else{x.fillStyle=ink;x.globalAlpha=.14;x.fillRect(a,b,CW,CH);x.globalAlpha=1;if(ui){const w=pending.has(i);x.font=w?'34px '+BASE:'90px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(w?'整理中…':'+',a+CW/2,b+CH/2)}}
