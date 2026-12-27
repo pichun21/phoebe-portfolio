@@ -224,7 +224,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--go)}
       <label class="l adj"><span id="aname"></span><input type="range" id="aval" min="-100" max="100" step="1" value="0"><output id="aout" for="aval">0</output></label>
       <div class="foot"><p class="tip">所有照片會一起調整。</p><button id="areset">全部還原</button></div></div>
     <div class="pane" id="pPaper"><div class="seg num" style="background:var(--cream)" id="count2" role="group" aria-label="照片張數"><button data-v="1" aria-pressed="false">1 張</button><button data-v="2" aria-pressed="false">2 張</button><button data-v="3" aria-pressed="false">3 張</button><button data-v="4" aria-pressed="true">4 張</button></div>
-      <div class="seg" id="lay" style="background:var(--cream);margin:8px 0"><button data-v="strip" aria-pressed="true">直式四格</button><button data-v="grid" aria-pressed="false">田字四格</button></div>
+      <div class="seg" id="lay" style="background:var(--cream);margin:8px 0"><button data-v="strip" aria-pressed="true">直式四格</button><button data-v="grid" aria-pressed="false">田字四格</button><button data-v="pola" aria-pressed="false">拍立得</button></div>
       <div class="strip" id="papers"></div>
       <label class="l"><input type="checkbox" id="twin"><span>一次印兩份，一人一份</span></label>
       <label class="l"><input type="checkbox" id="snd" checked><span>印出來時播放音效</span></label></div>
@@ -256,7 +256,7 @@ const THEMES={
  year:{paper:'#c9483a',cap:'新年快樂',decor:['plum','lantern','orange','plum','lantern'],set:['plum','lantern','envelope','fu','orange','cracker','ingot','goat','burst','luck']},
  bday:{paper:'#efc4bd',cap:'生日快樂',decor:['bcake','candle','gift','crown','balloon'],set:['bcake','candle','crown','sash','balloon','gift','cupcake','hat','popper','hbd']},
  day:{paper:'#fbf5e6',cap:'今天也很好',decor:['flower','sun','heart','flower','paw'],set:['flower','heart','sun','paw','bone','cake','coffee','rainbow','bow','bubble']}};
-const PAPERS=['#fbf5e6','#2f6153','#c9483a','#f5d46b','#82b7cc','#efc4bd','#1f2b4c','#8c7c6c','#2e2a27'];
+const PAPERS=['#fdfbf5','#fbf5e6','#2f6153','#c9483a','#f5d46b','#82b7cc','#efc4bd','#1f2b4c','#8c7c6c','#2e2a27'];
 /* 濾鏡：RGB 矩陣，每列 r g b 加值；最後一個數字是顆粒 */
 const F={
  raw:['原色',null],
@@ -340,9 +340,13 @@ const S={
  cake:['蛋糕',c=>{P(c,'M-34 0h68v36h-68z','#f3e0a7');P(c,'M-34 0h68v14Q26 24 17 14 8 24 0 14-8 24-17 14-26 24-34 14z','#fff');P(c,'M-3-24h6V0h-6z','#82b7cc');P(c,'M0-42Q9-30 0-26-9-30 0-42z','#f0a03c');dot(c,-20,-4,6,'#e4685a');dot(c,20,-4,6,'#e4685a')}]};
 
 let N=4,theme='xmas',paper=null,filt='raw',lay='strip',photos=[null,null,null,null],sel=0,stk=[],ss=-1,capTouched=false,uid=1,mode='all';
-const LAYS={1:['橫幅','直幅'],2:['上下','左右'],3:['直式三格','一大兩小'],4:['直式四格','田字四格']},ZH=['','一','兩','三','四'],T=()=>THEMES[theme], FOOT=238,G=22,
-/* 每種張數各兩種排法；每格是 [x, y, 寬, 高] */
+const LAYS={1:['橫幅','直幅','拍立得'],2:['上下','左右','拍立得'],3:['直式三格','一大兩小','拍立得'],4:['直式四格','田字四格','拍立得']},ZH=['','一','兩','三','四'],T=()=>THEMES[theme], FOOT=238,G=22,
+/* 拍立得白框：左右上的邊寬、照片邊長、下緣高度；PSET 是每張的 [x, y, 傾斜角度] */
+PAD=28,SQ=452,CHIN=96,PSET={2:[[52,62,-3],[588,82,2.6]],3:[[48,60,-3.2],[594,74,2.4],[322,606,-1.4]],4:[[50,60,-3],[592,72,2.2],[56,650,2],[588,662,-2.6]]},
+/* 每種張數的排法；每格是 [x, y, 寬, 高, 傾斜] */
 geo=(l=lay,n=N)=>{const S=l==='strip';let W=600,c;
+ if(l==='pola'){if(n===1)return{W,H:38+532+FOOT,c:()=>[34,38,532,532,0]};
+  c=PSET[n].map(([x,y,t])=>[x+PAD,y+PAD,SQ,SQ,t*Math.PI/180]);return{W:1150,H:Math.max(...PSET[n].map(q=>q[1]))+PAD+SQ+CHIN+22+FOOT,c:i=>c[i]}}
  if(n===1)c=S?[[36,44,CW,CH]]:[[36,44,CW,704]];
  else if(S)c=[...Array(n)].map((_,i)=>[36,44+i*(CH+G),CW,CH]);
  else{W=1150;const a=36+CW+G,y=n===3?44+606+G:44;
@@ -412,13 +416,21 @@ const DATES={
  stamp:['郵戳',null,(x,ink,bg)=>{const t=dp();x.translate(-84,-82);x.rotate(-.16);for(let i=0;i<20;i++)dot(x,Math.cos(i*Math.PI/10)*62,Math.sin(i*Math.PI/10)*62,10.5,bg);dot(x,0,0,63,bg);x.strokeStyle=ink;x.lineWidth=2.5;x.beginPath();x.arc(0,0,58,0,7);x.stroke();x.lineWidth=1.5;x.beginPath();x.arc(0,0,52,0,7);x.stroke();line(x,'M-46-17H46M-46 19H46',ink,2);word(x,t.m+'.'+t.d,0,2,35,ink);word(x,t.y,0,-32,18,ink);word(x,t.w,0,34,18,ink)}],
  none:['不印',null]};
 let ds='head';
+/* 單張拍立得的相紙就是白框本身，沒挑顏色時用經典白 */
+const paperNow=()=>paper||(lay==='pola'&&N===1?'#fdfbf5':T().paper);
 function render(x,sc,ui,ox=0,oy=0,qs=sc){
- const g=geo(),bg=paper||T().paper,ink=inkOn(bg);
+ const g=geo(),bg=paperNow(),ink=inkOn(bg);
  x.setTransform(sc,0,0,sc,ox,oy);x.fillStyle=bg;x.fillRect(0,0,g.W,g.H);
- for(let i=0;i<N;i++){const[a,b,CW,CH]=g.c(i),c=cell(i,qs);
+ for(let i=0;i<N;i++){const[a,b,CW,CH,rot]=g.c(i),c=cell(i,qs),pola=lay==='pola';
+  x.save();if(rot){const mx=a+CW/2,my=b+CH/2+CHIN/2-PAD/2;x.translate(mx,my);x.rotate(rot);x.translate(-mx,-my)}
+  if(pola&&N>1){x.save();x.shadowColor='#2a1d1255';x.shadowBlur=22*sc;x.shadowOffsetY=9*sc;x.fillStyle='#fdfbf5';x.beginPath();x.roundRect(a-PAD,b-PAD,CW+PAD*2,PAD+CH+CHIN,5);x.fill();x.restore();
+   x.strokeStyle='#4a3d3118';x.lineWidth=1.5;x.stroke()}
+  const ink=pola&&N>1?'#4a3d31':inkOn(bg);
   if(c)x.drawImage(c,a,b,CW,CH);
   else{x.fillStyle=ink;x.globalAlpha=.14;x.fillRect(a,b,CW,CH);x.globalAlpha=1;if(ui){const w=pending.has(i);x.font=w?'34px '+BASE:'90px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(w?'整理中…':'+',a+CW/2,b+CH/2)}}
-  if(ui&&i===sel&&tab==='pPhoto'){x.strokeStyle='#f5d46b';x.lineWidth=10;x.strokeRect(a,b,CW,CH)}}
+  if(ui&&i===sel&&tab==='pPhoto'){x.strokeStyle='#f5d46b';x.lineWidth=10;x.strokeRect(a,b,CW,CH)}
+  if(pola&&c){x.strokeStyle='#2a1d1238';x.lineWidth=2;x.strokeRect(a+1,b+1,CW-2,CH-2);const q=x.createLinearGradient(0,b,0,b+16);q.addColorStop(0,'#2a1d1238');q.addColorStop(1,'#2a1d1200');x.fillStyle=q;x.fillRect(a,b,CW,16)}
+  x.restore()}
  /* 底部：標語、署名與日期、logo，有哪幾排就把哪幾排置中 */
  const top=g.H-FOOT,rows=[];
  const cap=$('cap').value.trim(),sub=$('sig').value.trim(),D=DATES[ds];
@@ -428,7 +440,7 @@ function render(x,sc,ui,ox=0,oy=0,qs=sc){
  if(logoIm.naturalWidth)rows.push([30,y=>{const w=30*logoIm.naturalWidth/logoIm.naturalHeight;x.drawImage(tint(ink),g.W/2-w/2,y-15,w,30)}]);
  let y=top+(g.H-top-rows.reduce((n,q)=>n+q[0],0)-14*(rows.length-1))/2;
  rows.forEach(([h,f])=>{f(y+h/2);y+=h+14});
- if(D[2]){const[a,b,w,h]=g.c(N-1);x.save();x.translate(a+w,b+h);wf=fam();D[2](x,ink,bg);wf=BASE;x.restore()}
+ if(D[2]){const[a,b,w,h,rot=0]=g.c(N-1);x.save();x.translate(a+w,b+h);x.rotate(rot);wf=fam();D[2](x,ink,bg);wf=BASE;x.restore()}
  stk.forEach((s,i)=>{x.save();x.translate(s.x,s.y);x.rotate(s.r);x.scale(s.s,s.s);S[s.k][1](x);
   if(ui&&i===ss&&tab==='pStick'){x.setLineDash([8,6]);x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(-50,-50,100,100);x.strokeStyle='#4a3d31';x.lineDashOffset=7;x.strokeRect(-50,-50,100,100)}x.restore()})}
 const today=()=>{const d=new Date;return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('.')};
@@ -468,9 +480,10 @@ function decor(){
  if(!big&&N>1)L.push([52,gap(N>2?2:1),.95,-.2]);
  if(!big&&N>3)L.push([556,gap(3),.95,.15]);
  if(big&&N>2)L.push([52,gap(N>3?2:1),1,-.2],[575,gap(N>3?2:1),.95,.15]);
+ if(lay==='pola'){L.length=3;if(N>2)L.push([62,g.c(2)[1]-(N>3?48:-40),1.15,-.2]);if(N>2)L.push([W-(N>3?575:70),g.c(2)[1]+(N>3?-50:120),1.1,.15])}
  stk=[...L.map((p,i)=>({k:d[i],x:p[0],y:p[1],s:p[2],r:p[3],auto:1})),...stk.filter(s=>!s.auto)];ss=-1}
 /* 每個主題各記各的貼紙：換主題就整組換掉，換回來還在 */
-const bag={};
+const bag={};let began=false; /* 開機選主題時還沒擺貼紙，不用記 */
 const rescale=(a,p,q)=>{a.forEach(s=>{s.x*=q.W/p.W;s.y*=q.H/p.H})};
 /* 版型換了：自己貼的跟著移位，預設的重新擺 */
 function reflow(from){const to=geo();if(from.W===to.W&&from.H===to.H)return;if(V.mode==='free')V.mode='fit';rescale(stk,from,to);if(stk.some(s=>s.auto)){stk=stk.filter(s=>!s.auto);decor()}ss=-1}
@@ -480,10 +493,10 @@ function setCount(n){
  [...$('lay').children].forEach((b,i)=>b.textContent=LAYS[n][i]);sync();draw()}
 ['count','count2'].forEach(b=>$(b).addEventListener('click',e=>{const v=+e.target.closest('button')?.dataset.v;if(v&&v!==N){setCount(v);const m=photos.slice(0,N).filter(p=>!p).length;if(b==='count2'&&m)toast(`還差 ${m} 張，點空格補上`)}}));
 function setTheme(v){
- if(v!==theme)bag[theme]={stk,g:geo()};
+ if(v!==theme&&began)bag[theme]={stk,g:geo()};
  const old=bag[v];theme=v;document.body.dataset.t=v;paper=null;if(!capTouched)$('cap').value=T().cap;press('themes',v);press('themes2',v);
  const bd=v==='bday';$('agebox').hidden=!bd;$('siglab').textContent=bd?'壽星':'署名';$('sig').placeholder=bd?'壽星的名字':'想寫名字可以寫這裡';
- stk=[];ss=-1;
+ began=true;stk=[];ss=-1;
  if(old&&v in bag){stk=old.stk;reflow(old.g)}else decor();
  delete bag[v];paintStk();sync();draw();fonts().then(draw)}
 ['themes','themes2'].forEach(b=>$(b).addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.v;if(v&&v!==theme)setTheme(v)}));
@@ -582,7 +595,7 @@ const tidy=a=>a.filter((c,i)=>!a.slice(0,i).some(q=>near(q,c))).slice(0,4);
 let mine=[];try{mine=tidy(JSON.parse(localStorage.getItem('booth-papers')||'[]').filter(c=>/^#[0-9a-f]{6}$/.test(c)))}catch{}
 /* 手機的調色盤在拖動時會一直回報 change，所以記住打開前的清單，同一次選色只佔一格 */
 let before=mine;
-function paintPapers(){const now=paper||T().paper;$('mine').innerHTML=mine.map(swatch).join('');[...$('papers').querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===now))}
+function paintPapers(){const now=paperNow();$('mine').innerHTML=mine.map(swatch).join('');[...$('papers').querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===now))}
 const swatch=c=>`<button class="sw" data-v="${c}" style="background:${c}" aria-label="相紙顏色 ${c}"></button>`;
 $('papers').innerHTML='<label class="sw own"><input type="color" id="own" value="#f6c9a0" aria-label="自訂相紙顏色"><svg width="20" height="20" viewBox="0 0 20 20" stroke="#4a3d31" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></label><span id="mine"></span>'+PAPERS.map(swatch).join('');
 $('papers').addEventListener('click',e=>{const b=e.target.closest('button');if(b){paper=b.dataset.v;$('own').value=paper;paintPapers();draw()}});
@@ -616,7 +629,7 @@ cv.onpointerdown=e=>{
  if(V.mode!=='fit'&&tab!=='pPhoto'&&tab!=='pStick'){drag={view:1,px,py};return}
  let h=-1;for(let i=stk.length-1;i>=0;i--)if(Math.hypot(stk[i].x-x,stk[i].y-y)<Math.max(48*stk[i].s,20/fitS)){h=i;break}
  if(h>=0){ss=h;drag={s:stk[h],x,y,go:'pStick'}}
- else{const i=[0,1,2,3].slice(0,N).find(i=>{const[a,b,w,h]=g.c(i);return x>=a&&x<=a+w&&y>=b&&y<=b+h});ss=-1;
+ else{const i=[3,2,1,0].filter(i=>i<N).find(i=>{const[a,b,w,h]=g.c(i);return x>=a&&x<=a+w&&y>=b&&y<=b+h});ss=-1;
   if(i>=0){sel=i;if(photos[i])drag={p:photos[i],i,x,y};else drag={empty:1};if(tab==='pStick')drag.go='pPhoto'}else if(V.mode!=='fit')drag={view:1,px,py}}
  if(drag){drag.sx=px;drag.sy=py}
  sync();draw()};
@@ -663,7 +676,7 @@ $('finish').onclick=async()=>{
  if(pending.size)return toast('照片還在整理，再等一下下');
  if(!photos.slice(0,N).some(Boolean))return toast('先放一張照片吧');
  wake();$('finish').disabled=true;
- try{await fonts();await logoIm.decode().catch(()=>{});const g=geo(),sc=N<3?3:2,one=mk(g.W*sc,g.H*sc);render(one.getContext('2d'),sc,false);let o=one;
+ try{await fonts();await logoIm.decode().catch(()=>{});const g=geo(),sc=Math.min(N<3?3:2,Math.sqrt(15.5e6/(g.W*g.H*($('twin').checked?2.1:1)))),one=mk(Math.round(g.W*sc),Math.round(g.H*sc));render(one.getContext('2d'),sc,false);let o=one;
   if($('twin').checked){o=mk(one.width*2+48,one.height);const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(one,0,0);x.drawImage(one,one.width+48,0)}
   blob=await new Promise(r=>o.toBlob(r,'image/jpeg',.93));if(!blob)throw 0;URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('img').src=url;await $('img').decode().catch(()=>{});$('done').querySelector('.out').classList.remove('big');$('done').showModal();playPrint()}
  catch{toast('合成失敗了，再按一次試試')}
