@@ -199,6 +199,11 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--go)}
 .out.big{display:block;overflow:auto;padding:0}.out.big img{max-width:none;max-height:none;width:100%;animation:none}
 .fin{background:var(--snow);width:100%;padding:14px 16px max(16px,env(safe-area-inset-bottom));text-align:center}
 #fhome{background:none;text-decoration:underline;text-underline-offset:4px;padding:6px 16px;margin-bottom:-6px}
+#wait{position:fixed;inset:0;z-index:11;display:grid;place-items:center;padding:24px;background:#4a3d3166}#wait[hidden]{display:none}
+#wait>div{width:min(100%,290px);padding:22px 20px 14px;border-radius:24px;background:var(--snow);color:var(--ink);text-align:center}
+#wait p{margin:0}#waitt{font-size:19px}#waitd{display:block;width:86px;height:70px;margin:0 auto 6px;overflow:hidden;animation:nod .5s ease-in-out infinite alternate}#waitd img{width:100px;max-width:none;margin-left:-12px;display:block}
+#wait i{display:block;height:8px;margin:12px 0;border-radius:4px;overflow:hidden;background:var(--cream)}#wait i::after{content:"";display:block;width:40%;height:100%;border-radius:4px;background:var(--go);animation:run 1.1s ease-in-out infinite alternate}@keyframes run{from{transform:none}to{transform:translateX(150%)}}
+#waitx{background:none;margin-top:4px;text-decoration:underline;text-underline-offset:4px}
 #pull{position:fixed;left:50%;top:0;z-index:12;display:flex;align-items:center;gap:8px;margin-left:-92px;width:184px;height:60px;padding:6px 16px 6px 10px;border-radius:30px;background:#fffdf7;color:#4a3d31;font-size:15px;box-shadow:0 4px 14px #4a3d3140;transform:translateY(-80px);pointer-events:none}
 #pull.back{transition:transform .25s}
 #pull span{width:50px;height:48px;overflow:hidden;flex:none}#pull img{width:58px;max-width:none;margin-left:-8px;display:block}
@@ -236,6 +241,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--go)}
 <dialog id="done" aria-label="完成的相片"><div class="slot"></div><div class="out"><img id="img" alt="完成的相片"></div>
   <div class="fin"><div class="row"><button id="edit">再改一下</button><button class="go" id="save">儲存圖片</button></div><p class="tip">點圖片可以放大看，長按可以存到手機相簿。</p><button id="fhome">← 回首頁</button></div></dialog>
 <input type="file" id="file" accept="image/*" multiple hidden>
+<div id="wait" role="status" hidden><div><span id="waitd"></span><p id="waitt"></p><i></i><p class="tip">放在 iCloud 的照片要先下載，會久一點。</p><button id="waitx">取消</button></div></div>
 <div id="pull" aria-hidden="true"><span></span><b style="font-weight:400"></b></div>
 <div id="toast" role="status"></div>
 
@@ -344,6 +350,8 @@ geo=(l=lay,n=N)=>{const S=l==='strip';let W=600,c;
  const z=c[n-1];return{W,H:z[1]+z[3]+FOOT,c:i=>c[i]}};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 let tt;const toast=s=>{$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),3600)};
+/* 不會自己消失的提示，處理完才收掉 */
+const hint=s=>{clearTimeout(tt);$('toast').textContent=s||$('toast').textContent;$('toast').classList.toggle('on',!!s)};
 const press=(box,v)=>[...$(box).children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
 const seg=(box,fn)=>$(box).addEventListener('click',e=>{const b=e.target.closest('button');if(b){press(box,b.dataset.v);fn(b.dataset.v)}});
 const show=v=>{document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));if(v==='home')$('back').hidden=!photos.some(Boolean);if(v==='studio'){sync();draw()}};
@@ -409,7 +417,7 @@ function render(x,sc,ui,ox=0,oy=0,qs=sc){
  x.setTransform(sc,0,0,sc,ox,oy);x.fillStyle=bg;x.fillRect(0,0,g.W,g.H);
  for(let i=0;i<N;i++){const[a,b,CW,CH]=g.c(i),c=cell(i,qs);
   if(c)x.drawImage(c,a,b,CW,CH);
-  else{x.fillStyle=ink;x.globalAlpha=.14;x.fillRect(a,b,CW,CH);x.globalAlpha=1;if(ui){x.font='90px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('+',a+CW/2,b+CH/2)}}
+  else{x.fillStyle=ink;x.globalAlpha=.14;x.fillRect(a,b,CW,CH);x.globalAlpha=1;if(ui){const w=pending.has(i);x.font=w?'34px '+BASE:'90px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(w?'整理中…':'+',a+CW/2,b+CH/2)}}
   if(ui&&i===sel&&tab==='pPhoto'){x.strokeStyle='#f5d46b';x.lineWidth=10;x.strokeRect(a,b,CW,CH)}}
  /* 底部：標語、署名與日期、logo，有哪幾排就把哪幾排置中 */
  const top=g.H-FOOT,rows=[];
@@ -483,18 +491,33 @@ function setTheme(v){
 /* ───── 照片來源 ───── */
 const add=(i,src)=>{photos[i]={src,id:uid++,z:1,x:.5,y:.5}};
 async function load(f){const u=URL.createObjectURL(f);try{const im=new Image;im.src=u;await im.decode();const k=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),c=mk(Math.round(im.naturalWidth*k),Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(u)}}
-const pick=m=>{mode=m;$('file').multiple=m!=='one';$('file').value='';$('file').click()};
+/* 選照片時先把「準備中」畫面墊在下面：iPhone 關掉相簿後還要轉檔、從 iCloud 下載，那段時間網頁收不到任何通知 */
+let gen=0,skip=false,undo=null;const pending=new Set();
+const waiting=t=>{$('wait').hidden=!t;if(t)$('waitt').textContent=t};
+const pick=m=>{mode=m;const f=$('file');f.multiple=m!=='one';f.value='';skip=false;undo=null;f.click();waiting('照片準備中…')};
 $('pick').onclick=()=>pick('all');
+$('file').addEventListener('cancel',()=>waiting(''));
+$('waitx').onclick=()=>{gen++;skip=true;pending.clear();waiting('');undo?.();undo=null;sync();draw()};
+const paint=()=>new Promise(k=>requestAnimationFrame(()=>setTimeout(k)));
 $('file').onchange=async e=>{
- const fs=[...e.target.files];if(!fs.length)return;
- const got=[];let bad=0;for(const f of fs.slice(0,4)){try{got.push(await load(f))}catch{bad++}}
- if(!got.length)return toast('這張照片打不開，換 JPG 或 PNG 試試');
- if(mode==='one')add(sel,got[0]);
- else if(mode==='all'){photos=[null,null,null,null];got.forEach((c,i)=>add(i,c));sel=0;setCount(got.length)}
- else{let j=0;for(let i=0;i<N&&j<got.length;i++)if(!photos[i]||i===sel)add(i,got[j++])}
- const n=photos.slice(0,N).filter(p=>!p).length;
- if(n)sel=photos.findIndex(p=>!p);
- show('studio');toast(bad?`有 ${bad} 張打不開，已略過`:n?`還差 ${n} 張，點空格補上`:fs.length>4&&mode==='all'?'先放前四張，之後可以再換':mode==='all'&&N<4?`排成${ZH[N]}格了，想加照片可以到「相紙」改張數`:'拖曳照片可以調整位置')};
+ const fs=[...e.target.files].slice(0,4),extra=e.target.files.length>4,all=mode==='all',me=++gen;if(skip||!fs.length)return waiting('');
+ const old={photos:[...photos],n:N,sel};undo=()=>{if(all){photos=old.photos;setCount(old.n);sel=old.sel}};pending.clear();
+ /* 先決定每張要放哪一格，再一張一張放進去 */
+ let to=all?fs.map((_,i)=>i):mode==='one'?[sel]:[0,1,2,3].filter(i=>i<N&&(!photos[i]||i===sel)).slice(0,fs.length);
+ if(all){photos=[null,null,null,null];sel=0;setCount(fs.length)}
+ to.forEach(i=>pending.add(i));let ok=0,bad=0;
+ for(let j=0;j<to.length;j++){
+  const say=to.length>1?`整理照片 ${j+1}／${to.length}`:'整理照片中…';if(ok)hint(say);else waiting(say);await paint();
+  let c=null;try{c=await load(fs[j])}catch{}if(me!==gen)return;
+  pending.delete(to[j]);
+  if(c){add(to[j],c);if(!ok++){waiting('');show('studio')}}else bad++;
+  sync();draw()}
+ waiting('');hint('');
+ if(!ok){undo();sync();draw();return toast('這張照片打不開，換 JPG 或 PNG 試試')}
+ if(all&&bad){const good=photos.filter(Boolean);photos=[0,1,2,3].map(i=>good[i]||null);setCount(good.length)}
+ const n=photos.slice(0,N).filter(p=>!p).length;if(n)sel=photos.findIndex(p=>!p);
+ sync();draw();
+ toast(bad?`有 ${bad} 張打不開，已略過`:n?`還差 ${n} 張，點空格補上`:extra&&all?'先放前四張，之後可以再換':all&&N<4?`排成${ZH[N]}格了，想加照片可以到「相紙」改張數`:'拖曳照片可以調整位置')};
 
 /* ───── 相機 ───── */
 let stream=null,face='user',secs=3,run=0,only=-1;
@@ -534,8 +557,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream){st
 /* ───── 裝飾面板 ───── */
 seg('tabs',v=>{tab=v;if(v==='pText'){moreFonts();V.mode='foot'}else if(V.mode==='foot')V.mode='fit';document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===v));paintFilts();draw()});
 function sync(){
- $('cells').replaceChildren(...photos.slice(0,N).map((p,i)=>{const b=document.createElement('button');b.className='cellb';b.setAttribute('aria-label',`第 ${i+1} 格`);b.setAttribute('aria-pressed',i===sel);if(p){const c=mk(148,112),k=Math.max(148/p.src.width,112/p.src.height);c.getContext('2d').drawImage(p.src,(148-p.src.width*k)/2,(112-p.src.height*k)/2,p.src.width*k,p.src.height*k);b.append(c)}else b.textContent='+';b.onclick=()=>{sel=i;if(!p)pick('fill');sync();draw()};return b}));
- const p=photos[sel];$('zoom').value=p?p.z:1;$('zoom').disabled=!p;$('mvup').disabled=!sel;$('swap').textContent=p?'換照片':'放照片';
+ $('cells').replaceChildren(...photos.slice(0,N).map((p,i)=>{const b=document.createElement('button');b.className='cellb';b.setAttribute('aria-label',`第 ${i+1} 格`);b.setAttribute('aria-pressed',i===sel);if(p){const c=mk(148,112),k=Math.max(148/p.src.width,112/p.src.height);c.getContext('2d').drawImage(p.src,(148-p.src.width*k)/2,(112-p.src.height*k)/2,p.src.width*k,p.src.height*k);b.append(c)}else b.textContent=pending.has(i)?'…':'+';b.onclick=()=>{sel=i;if(!p&&!pending.size)pick('fill');sync();draw()};return b}));
+ const p=photos[sel];$('zoom').value=p?p.z:1;$('zoom').disabled=!p;$('mvup').disabled=!sel||!!pending.size;$('swap').disabled=$('again').disabled=!!pending.size;$('swap').textContent=p?'換照片':'放照片';
  paintPapers();paintFilts();
  const s=stk[ss];$('stSel').hidden=!s;$('sclr').disabled=!stk.length;if(s)$('ssize').value=s.s}
 $('zoom').oninput=e=>{const p=photos[sel];if(p){p.z=+e.target.value;draw()}};
@@ -609,7 +632,7 @@ cv.onpointermove=e=>{
  if(drag.s){drag.s.x=Math.max(0,Math.min(g.W,drag.s.x+dx));drag.s.y=Math.max(0,Math.min(g.H,drag.s.y+dy));drag.s.auto=0}
  else{const p=drag.p,[,,CW,CH]=g.c(drag.i),s=Math.max(CW/p.src.width,CH/p.src.height)*p.z,ox=p.src.width*s-CW,oy=p.src.height*s-CH,cl=v=>Math.max(0,Math.min(1,v));if(ox>1)p.x=cl(p.x-dx/ox);if(oy>1)p.y=cl(p.y-dy/oy)}draw()};
 const lift=e=>{fingers.delete(e.pointerId);if(pinch){if(!fingers.size){pinch=null;if(V.z<1.06){V.mode='fit';draw()}}drag=null;return true}};
-cv.onpointerup=e=>{if(lift(e))return;const d=drag;drag=null;turn(d);if(d?.empty)pick('fill')};cv.onpointercancel=e=>{lift(e);drag=null};
+cv.onpointerup=e=>{if(lift(e))return;const d=drag;drag=null;turn(d);if(d?.empty&&!pending.size)pick('fill')};cv.onpointercancel=e=>{lift(e);drag=null};
 
 /* ───── 出片音效：全部用程式合成，不需要音檔 ───── */
 let ac=null,bus=null;
@@ -637,6 +660,7 @@ $('snd').onchange=()=>{try{localStorage.setItem('booth-sound',$('snd').checked?'
 let blob=null,url='',dl=null;
 Promise.resolve(window.claude?.use?.('downloads')).then(d=>{dl=d||null}).catch(()=>{});
 $('finish').onclick=async()=>{
+ if(pending.size)return toast('照片還在整理，再等一下下');
  if(!photos.slice(0,N).some(Boolean))return toast('先放一張照片吧');
  wake();$('finish').disabled=true;
  try{await fonts();await logoIm.decode().catch(()=>{});const g=geo(),sc=N<3?3:2,one=mk(g.W*sc,g.H*sc);render(one.getContext('2d'),sc,false);let o=one;
@@ -666,6 +690,7 @@ hot?.snapshot?.(()=>state());
 const KEEP='booth-keep';
 /* 重新整理前先把做到一半的相片收好，回來再放回原位 */
 function refresh(){
+ if(pending.size){toast('照片還在整理，再等一下下');return false}
  if(photos.some(Boolean)){let ok=false;for(const m of[1400,1000,700])try{sessionStorage.setItem(KEEP,JSON.stringify(state(m)));ok=true;break}catch{}
   if(!ok){toast('照片太大，先不重新整理，免得弄丟');return false}}
  location.reload();return true}
@@ -679,7 +704,7 @@ async function boot(d){
  fonts().then(()=>{paintStk();draw()})}
 /* ───── 往下拉重新整理：首頁、完成畫面，以及裝飾畫面最上面那排 ───── */
 {const el=$('pull'),[box,txt]=el.children,GO=90;let from=null,d=0,busy=false;
- const dog=document.querySelector('#scene .tail')?.nextElementSibling?.getAttribute('href');if(dog){const i=new Image;i.src=dog;i.alt='';box.append(i)}
+ const dog=document.querySelector('#scene .tail')?.nextElementSibling?.getAttribute('href');if(dog){const i=new Image;i.src=dog;i.alt='';box.append(i);$('waitd').append(i.cloneNode())}
  const can=t=>{if(busy||(window.visualViewport?.scale||1)>1.02)return false;
   if($('done').open){const o=$('done').querySelector('.out');return !(o.classList.contains('big')&&o.scrollTop>0)}
   if($('home').classList.contains('on'))return scrollY<=0;
