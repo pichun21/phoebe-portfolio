@@ -1377,7 +1377,7 @@ function playBook(cv,imgs,opt,onProg){
     const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,n=imgs.length/2,cx=W/2;
     let ph=H*(W>H?.74:.5),pw=ph*PR;if(pw*2>W*.88){pw=W*.44;ph=pw/PR}
     const top=(H-ph)/2+(W>H?0:-H*.03),cyB=top+ph/2;
-    const hold=opt.hold,flip=1.0,intro=2.0,outro=4.8,zt=.8;
+    const hold=opt.hold,flip=1.0,intro=2.0,outro=5.8,zt=.8;
     const ZF=Math.min(W*.92/pw,H*.88/ph);
     const boring=new Set(['endp','blank','backcover']);
     const fun=i=>opt.pages&&opt.pages[i]&&!boring.has(opt.pages[i].t);
@@ -1430,7 +1430,11 @@ function playBook(cv,imgs,opt,onProg){
       if(isOpen&&(cur<n-1||(k>=0&&k<n-1)))ctx.fillRect(spine+pw,top+6,5,ph-12);
       const leftImg=(k>=0?k:cur)>0?imgs[2*((k>=0?k:cur)-1)+1]:null;
       const rightIdx=k>=0?k+1:cur;const rightImg=rightIdx<n?imgs[2*rightIdx]:null;
-      pageAt(spine,'l',leftImg);pageAt(spine,'r',rightImg);
+      const fs0=total-outro+.2,fp=now>fs0?ease(Math.min(1,(now-fs0)/1.1)):0;
+      if(fp>0&&cur>=n&&k<0){const sx=Math.max(.015,Math.abs(Math.cos(fp*Math.PI))),lift=1+Math.sin(fp*Math.PI)*.05,im=fp<.5?leftImg:imgs[0];
+        ctx.save();ctx.translate(cx,top+ph/2);ctx.scale(sx*lift,lift);if(im)ctx.drawImage(im,-pw/2,-ph/2,pw,ph);
+        ctx.fillStyle=`rgba(40,25,10,${Math.sin(fp*Math.PI)*.18})`;ctx.fillRect(-pw/2,-ph/2,pw,ph);ctx.restore()}
+      else{pageAt(spine,'l',leftImg);pageAt(spine,'r',rightImg);}
       if(leftImg&&rightImg){const gs=ctx.createLinearGradient(spine-pw*.08,0,spine+pw*.08,0);gs.addColorStop(0,'rgba(60,40,20,0)');gs.addColorStop(.5,'rgba(60,40,20,.22)');gs.addColorStop(1,'rgba(60,40,20,0)');ctx.fillStyle=gs;ctx.fillRect(spine-pw*.08,top,pw*.16,ph)}
       if(k>=0){
         const cs=Math.cos(th),s=Math.abs(cs),lift=Math.sin(th);
@@ -1450,18 +1454,18 @@ function playBook(cv,imgs,opt,onProg){
         ctx.restore();
       }
       ctx.restore();
-      if(now>total-outro+.9){const a=Math.min(1,(now-(total-outro+.9))/.9)*fade;
+      if(now>total-outro+1.5){const a=Math.min(1,(now-(total-outro+1.5))/.9)*fade;
         ctx.save();ctx.globalAlpha=a;ctx.fillStyle=opt.dark?'#f1e7d8':'#3d342c';ctx.textAlign='center';
         const fs=Math.round(Math.min(W,H)*.045);ctx.font=`500 ${fs}px "Noto Serif TC","Songti TC",serif`;
         ctx.fillText(opt.title,W/2,by+fs*1.9);
         ctx.font=`${Math.round(fs*.42)}px "Noto Sans TC","PingFang TC",sans-serif`;ctx.fillStyle=opt.dark?'#b9ab98':'#a0907e';
         ctx.fillText(opt.sub,W/2,by+fs*2.9);
-        if(now>total-outro+1.6){ctx.globalAlpha=Math.min(1,(now-(total-outro+1.6))/.8)*fade*.8;ctx.font=`italic ${Math.round(fs*.5)}px "Cormorant Garamond",Georgia,serif`;ctx.fillText('— fin —',W/2,by+fs*3.9)}
+        if(now>total-outro+2.2){ctx.globalAlpha=Math.min(1,(now-(total-outro+2.2))/.8)*fade*.8;ctx.font=`italic ${Math.round(fs*.5)}px "Cormorant Garamond",Georgia,serif`;ctx.fillText('— fin —',W/2,by+fs*3.9)}
         ctx.restore()}
       if(opt.logo){const L=opt.logo,m=Math.min(W,H);
         if(opt.logoAt!=='end'){const lw=m*.16,lh=lw*L.height/L.width,a=.55*Math.min(1,now/1.2)*(now>total-outro+.6&&opt.logoAt==='both'?Math.max(0,1-(now-(total-outro+.6))/.6):1);
           ctx.save();ctx.globalAlpha=a;ctx.drawImage(L,W-lw-m*.045,H-lh-m*.045,lw,lh);ctx.restore()}
-        if(opt.logoAt!=='corner'&&now>total-outro+2.0){const lw=m*.22,lh=lw*L.height/L.width,a=Math.min(1,(now-(total-outro+2.0))/.8)*fade;
+        if(opt.logoAt!=='corner'&&now>total-outro+2.6){const lw=m*.22,lh=lw*L.height/L.width,a=Math.min(1,(now-(total-outro+2.6))/.8)*fade;
           ctx.save();ctx.globalAlpha=a*.9;const yb=by+Math.round(m*.045)*4.7;ctx.drawImage(L,(W-lw)/2,yb+lh>H-m*.04?Math.max(m*.03,top-lh-m*.04):yb,lw,lh);ctx.restore()}}
       if(fade<1){ctx.fillStyle=`rgba(${opt.dark?'29,25,22':'251,249,246'},${1-fade})`;ctx.fillRect(0,0,W,H)}
       onProg&&onProg(Math.min(1,now/total));
@@ -1481,7 +1485,7 @@ $('vidBtn').onclick=()=>{
   const [W,H]=VSIZES[vidOpt('vs')||'land'];const cv=$('vCanvas');cv.width=W;cv.height=H;drawBg(cv.getContext('2d'),W,H,0,vidOpt('vb')==='dark');
   show('mVid');
 };
-function vidLen(){const pg=vidPages(catOf(openCat)),n=pg.length/2,h=+(vidOpt('vh')||1.6),z=vidOpt('vz')!=='flat';const f=pg.filter(p=>!['endp','blank','backcover'].includes(p.t)).length;return 7+n+(z?f*(h+.8)+n*.8:n*h)}
+function vidLen(){const pg=vidPages(catOf(openCat)),n=pg.length/2,h=+(vidOpt('vh')||1.6),z=vidOpt('vz')!=='flat';const f=pg.filter(p=>!['endp','blank','backcover'].includes(p.t)).length;return 8+n+(z?f*(h+.8)+n*.8:n*h)}
 $('mVid').addEventListener('click',e=>{const ch=e.target.closest('.chip');if(!ch||VX.busy)return;const g=Object.keys(ch.dataset)[0];
   $('mVid').querySelectorAll(`[data-${g}]`).forEach(x=>x.classList.toggle('on',x===ch));
   if(g==='vs'&&ch.dataset.vs==='port')$('mVid').querySelectorAll('[data-vz]').forEach(x=>x.classList.toggle('on',x.dataset.vz==='page'));
