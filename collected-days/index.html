@@ -1849,6 +1849,20 @@ $('brand').style.cursor='pointer';$('brand').onclick=()=>{if(openCat)closeBook()
     {id:uid(),name:'餐桌',sub:'At the Table',color:'#9a6236'}];
   renderShelf();applyLogo();
 })();
+/* ---- pull to refresh ---- */
+(()=>{const ind=document.createElement('div');ind.id='ptr';ind.innerHTML='<span>↓</span>';document.body.appendChild(ind);
+  const st=document.createElement('style');st.textContent='#ptr{position:fixed;left:50%;top:0;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#fbf9f6;box-shadow:0 4px 14px rgba(60,40,30,.18);display:flex;align-items:center;justify-content:center;color:#3d342c;font:16px/1 sans-serif;z-index:2000;transform:translateY(-60px);opacity:0;pointer-events:none}#ptr span{transition:transform .2s}#ptr.ready span{transform:rotate(180deg)}#ptr.go span{animation:ptrspin .8s linear infinite}@keyframes ptrspin{to{transform:rotate(360deg)}}';document.head.appendChild(st);
+  const TH=90;let y0=null,x0=0,d=0,on=false;
+  const ok=e=>{if(!$('reader').classList.contains('hidden'))return false;if(document.querySelector('.mask.show'))return false;const t=e.target;if(t.closest('input,textarea,select,[contenteditable]'))return false;
+    for(let n=t;n&&n!==document.body;n=n.parentElement){if(n.scrollTop>0)return false}return true};
+  addEventListener('touchstart',e=>{if(e.touches.length!==1||!ok(e)){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;d=0;on=false},{passive:true});
+  addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0,dx=Math.abs(e.touches[0].clientX-x0);
+    if(!on){if(dy>12&&dy>dx*1.6)on=true;else if(dx>12||dy<-8){y0=null;return}else return}
+    d=Math.max(0,dy);const p=Math.min(1,d/TH);ind.style.transition='none';ind.style.opacity=p;ind.style.transform=`translateY(${Math.min(d*.55,70)-40}px)`;ind.classList.toggle('ready',d>=TH)},{passive:true});
+  addEventListener('touchend',()=>{if(y0==null||!on){y0=null;return}y0=null;ind.style.transition='transform .25s,opacity .25s';
+    if(d>=TH){ind.classList.remove('ready');ind.classList.add('go');ind.style.transform='translateY(30px)';setTimeout(()=>location.reload(),350)}
+    else{ind.style.opacity=0;ind.style.transform='translateY(-60px)'}},{passive:true});
+})();
 </script>
 </body>
 </html>
