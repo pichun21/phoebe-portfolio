@@ -98,7 +98,7 @@ html[data-theme=dark] .intro-side::after{background:#3c4560}
 .cloth .slip{background:#f6f1e4;color:#2a2620;padding:10px 6px;writing-mode:vertical-rl;font-size:clamp(10px,10.5cqw,24px);line-height:1.2;letter-spacing:.12em;max-height:76%;padding:7cqw 3.5cqw;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.25);border:1px solid rgba(0,0,0,.12);outline:1px solid rgba(246,241,228,.5);outline-offset:2px}
 .cloth small{margin-left:auto;margin-top:auto;writing-mode:vertical-rl;color:rgba(255,255,255,.72);font-size:clamp(9px,6.5cqw,13px);letter-spacing:.2em;max-height:40%;overflow:hidden}
 
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:30px 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));min-width:0;gap:30px 22px}
 .card{position:relative;cursor:pointer;outline:none}
 .card .cover{transition:transform .2s,box-shadow .2s}
 .card:hover .cover,.card:focus-visible .cover{transform:translateY(-4px);box-shadow:0 1px 2px rgba(0,0,0,.12),0 18px 30px -10px rgba(20,25,40,.4)}
@@ -299,6 +299,18 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 
 #toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translate(-50%,8px);background:#24262c;color:#f2f1ee;padding:10px 18px;border-radius:999px;font-size:14px;z-index:50;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#backJump{position:fixed;left:50%;bottom:calc(44px + var(--safe-b));transform:translateX(-50%);z-index:40;display:flex;align-items:stretch;max-width:calc(100vw - 32px);background:#24262c;color:#f2f1ee;border-radius:999px;box-shadow:0 8px 24px -8px rgba(0,0,0,.45);font-size:14px;animation:bjIn .25s ease-out}
+#backJump[hidden]{display:none}
+#backJump button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+#backJumpGo{display:flex;align-items:center;gap:8px;padding:10px 6px 10px 16px;min-width:0}
+#backJumpGo .i{width:18px;height:18px;flex:none}
+#backJumpTxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#backJump{transition:opacity .35s}#backJump.out{opacity:0}
+#backJumpX{padding:0 14px 0 8px;font-size:18px;opacity:.7}
+#backJumpX:hover{opacity:1}
+#reader.bars~#backJump,.bars #backJump{bottom:calc(120px + var(--safe-b))}
+#reader[hidden]~#backJump{display:none}
+@keyframes bjIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translateX(-50%)}}
 #loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5;background:var(--bg);color:var(--muted);font-size:14px;gap:14px}
 .pageflip{width:34px;height:26px;position:relative}
 .pageflip i{position:absolute;right:50%;top:0;width:50%;height:100%;border:2px solid var(--accent);border-radius:3px 0 0 3px;transform-origin:right center;animation:flip 1.1s ease-in-out infinite}
@@ -306,7 +318,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .pageflip i{box-sizing:border-box}
 @keyframes flip{0%{transform:rotateY(0)}50%,100%{transform:rotateY(180deg)}}
 @media (max-width:760px){.intro{grid-template-columns:1fr;padding-top:18px}.intro-side{padding-right:28px}}
-@media (max-width:520px){#library{padding-left:16px;padding-right:16px}.cta .btn.big{flex:1;padding:12px 14px}.hero-main{grid-template-columns:92px 1fr;gap:16px}#hero{padding:20px}.backbtn{padding:0 10px 0 4px}#btnFull{display:none}.grid{grid-template-columns:repeat(3,1fr);gap:24px 14px}.card .t{font-size:13px}.card .del-old{width:24px;height:24px;top:-6px;right:-6px}.srow>label,.srow>.lab{width:48px}.fonts{grid-template-columns:repeat(3,1fr)}#settings{padding-left:16px;padding-right:16px}.ib{width:38px;height:40px}.tb .div{display:none}}
+@media (max-width:520px){#library{padding-left:16px;padding-right:16px}.cta .btn.big{flex:1;padding:12px 14px}.hero-main{grid-template-columns:92px 1fr;gap:16px}#hero{padding:20px}.backbtn{padding:0 10px 0 4px}#btnFull{display:none}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 14px}.card .t{font-size:13px}.card .del-old{width:24px;height:24px;top:-6px;right:-6px}.srow>label,.srow>.lab{width:48px}.fonts{grid-template-columns:repeat(3,1fr)}#settings{padding-left:16px;padding-right:16px}.ib{width:38px;height:40px}.tb .div{display:none}}
 @media (prefers-reduced-motion:reduce){#content.anim,.bar,#drawer,#settings{transition:none}#ribbon,.pageflip i,#selpop,.mbox{animation:none}}
 
 /* 看圖模式 */
@@ -391,6 +403,124 @@ html[data-theme=dark] .mbox.finish h3{color:var(--fg)}
 #cardMenu button:disabled{opacity:.4;cursor:default}
 #cardMenu button:disabled:hover{background:none}
 
+/* 加入主畫面提示（手機網頁版） */
+.install-tip{display:flex;align-items:center;gap:12px;margin:8px 0 4px;padding:12px 10px 12px 16px;border-radius:16px;background:var(--panel);box-shadow:0 0 0 1px var(--line),0 10px 24px -16px rgba(30,40,70,.35)}
+.install-tip>svg.i{width:26px;height:26px;color:var(--shu);flex:none}
+.install-tip p{margin:0;flex:1;font-size:14px;line-height:1.6;color:var(--fg)}
+.install-tip .btn{padding:8px 16px;font-size:14px}
+.install-tip .ib{width:36px;height:36px;color:var(--muted)}
+
+/* 可下載字型 */
+.fonts button.dl{border:2px dashed var(--line);background:none;color:var(--muted)}
+.fonts button.dl:hover{border-color:var(--accent);color:var(--accent)}
+.fonts button.dl big{display:flex;align-items:center;justify-content:center;height:29px;font-size:15px;font-variant-numeric:tabular-nums}
+.fonts button.dl big svg.i{width:22px;height:22px}
+.fonts button.dl small{color:var(--fg)}
+.fonts button.dl em{display:block;font-style:normal;font-size:10.5px;color:var(--muted);font-family:var(--ui)}
+.fonts button.dl.busy{border-style:solid;border-color:var(--accent);color:var(--accent)}
+
+/* 書名、作者太長時不撐開欄位 */
+.card{min-width:0}
+.card .t,.card .a,.card .meta{min-width:0;max-width:100%}
+
+/* 翻書效果（紙張捲頁：平放 → 圓筒捲起 → 翻過去的紙背） */
+.flipper{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;contain:strict;--back:color-mix(in srgb,var(--bg) 94%,#000)}
+html[data-theme=dark] .flipper{--back:color-mix(in srgb,var(--bg) 90%,#fff)}
+.flipper>div{position:absolute;inset:0}
+.flipper .under,.flipper .top{background:var(--bg);overflow:hidden}
+.flipper .top{will-change:clip-path}
+.flipper .flapw{filter:drop-shadow(0 1px 5px rgba(0,0,0,.20))}
+.flipper .flap{position:absolute;inset:0;transform-origin:0 0;will-change:transform;overflow:hidden;background:var(--back)}
+.flipper .flap .bk{position:absolute;inset:0;opacity:.13}
+.flipper .flap b,.flipper .tube b,.flipper .cast i{position:absolute;left:0;top:0;height:400vh;margin-top:-200vh;transform-origin:0 50%}
+.flipper .flap b{background:linear-gradient(90deg,rgba(255,255,255,.35),rgba(255,255,255,0) 30%,rgba(0,0,0,0) 70%,rgba(0,0,0,.05))}
+.flipper .tube{background:var(--back)}
+.flipper .tube b{background:linear-gradient(90deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.65) 22%,rgba(255,255,255,.18) 45%,rgba(0,0,0,.06) 70%,rgba(0,0,0,.20) 92%,rgba(0,0,0,.30) 100%)}
+html[data-theme=dark] .flipper .tube b{background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.16) 22%,rgba(255,255,255,.04) 45%,rgba(0,0,0,.15) 75%,rgba(0,0,0,.40))}
+.flipper .cast i{background:linear-gradient(90deg,rgba(0,0,0,.34),rgba(0,0,0,.20) 18%,rgba(0,0,0,.08) 50%,rgba(0,0,0,.02) 80%,rgba(0,0,0,0))}
+/* 立體翻頁 */
+.flipper .stat{position:absolute;inset:0;background:var(--bg);overflow:hidden}
+.flipper.bend{contain:layout paint;perspective-origin:50% 50%}
+.flipper.bend>.bshadow{position:absolute;top:0;bottom:0;left:0;right:auto;width:100px;pointer-events:none;transform-origin:0 0;background:linear-gradient(90deg,#000,rgba(0,0,0,0));opacity:0;will-change:transform,opacity}
+.flipper .bs{position:absolute;left:0;top:0;bottom:0;overflow:hidden;contain:strict;transform-origin:0 0;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform;background:var(--bg)}
+.flipper .bs.k{background:var(--back)}
+.flipper .bs .bw{position:absolute;left:0;top:0;width:100vw;height:100%;transform-origin:0 0}
+.flipper .bs .bw.ghost{opacity:.13}
+.flipper .bs>i{position:absolute;inset:0;background:linear-gradient(90deg,#000,rgba(0,0,0,0));opacity:0;will-change:opacity}.flipper .bs>i.r{background:linear-gradient(90deg,rgba(0,0,0,0),#000)}
+.flipper .bs.k.sp{background:var(--bg)}
+
+
+/* ===== 匯出 PDF ===== */
+.mbox.pdf .prow{display:flex;align-items:center;gap:12px;margin:12px 0}
+.mbox.pdf .prow>b{width:4.5em;flex:none;font-weight:400;font-size:14px;color:var(--muted)}
+.mbox.pdf .prow input[type=range]{flex:1}
+.mbox.pdf .prow .val{width:4.2em;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.mbox.pdf .pnote{font-size:12.5px;color:var(--muted);line-height:1.7;margin:14px 0 0}
+#ptr{position:fixed;top:calc(6px + var(--safe-t));left:50%;z-index:60;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:var(--card,#fff);color:var(--fg);box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(-50px);pointer-events:none;transition:opacity .15s}
+#ptr svg{width:20px;height:20px;transition:transform .1s}
+#ptr.ready svg{color:var(--accent,#e07b39)}
+#ptr.spin svg{animation:ptrspin .8s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
+#printBook{display:none}
+@media print{
+  html,body{background:#fff!important;color:#000!important;height:auto!important;overflow:visible!important}
+  body>*:not(#printBook){display:none!important}
+  #printBook{display:block!important;font-family:var(--pff);font-size:var(--pfs);line-height:var(--lh);letter-spacing:var(--ls);text-align:var(--ta);color:#111;overflow-wrap:break-word;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html.pv{writing-mode:vertical-rl;-webkit-writing-mode:vertical-rl}
+  #printBook *{font-family:inherit}
+  #printBook .pchap{break-before:page}
+  #printBook .pchap:first-child{break-before:auto}
+  #printBook .pcover{height:100vh;display:flex;align-items:center;justify-content:center;break-after:page}
+  #printBook .pcover img{max-width:100%;max-height:100%;margin:0}
+  #printBook .ptitle{height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;text-indent:0;break-after:page}
+  #printBook .ptitle h1{font-size:1.9em;letter-spacing:.12em;margin:0 0 .8em;line-height:1.4}
+  #printBook .ptitle p{margin:0;text-indent:0;color:#555}
+  #printBook p{margin:0 0 var(--ps);text-indent:var(--ti);orphans:2;widows:2}
+  #printBook h1,#printBook h2,#printBook h3,#printBook h4,#printBook h5,#printBook h6{text-indent:0;line-height:1.45;margin:1em 0 .8em;break-after:avoid;font-weight:700;letter-spacing:.06em}
+  #printBook h1{font-size:1.5em}#printBook h2{font-size:1.32em}#printBook h3{font-size:1.16em}#printBook h4,#printBook h5,#printBook h6{font-size:1.05em}
+  #printBook img{max-width:100%;max-height:90vh;height:auto;width:auto;display:block;margin:.5em auto;break-inside:avoid;object-fit:contain}
+  html.pv #printBook img{max-height:100%;max-width:90vw}
+  #printBook svg{max-width:100%;max-height:90vh}
+  #printBook a{color:inherit;text-decoration:none}
+  #printBook blockquote{margin:.6em 1.6em;color:#333}
+  #printBook pre{white-space:pre-wrap}
+  #printBook sup,#printBook sub{line-height:0;font-size:.72em}
+  #printBook hr{border:0;border-top:1px solid #bbb;margin:1.4em 25%}
+  #printBook table{border-collapse:collapse;max-width:100%}
+  #printBook td,#printBook th{border:1px solid #999;padding:.2em .45em;text-indent:0}
+  #printBook li{text-indent:0}
+  #printBook [data-fn]{font-size:.85em;color:#333;border-top:1px solid #ccc;margin-top:1em;padding-top:.4em}
+  #printBook mark{background:none;color:inherit}
+  #printBook .ptoc{break-after:page;text-indent:0}
+  #printBook .ptoc h2{text-align:center;letter-spacing:.3em;margin:0 0 1.2em}
+  #printBook .ptoc a{display:block;text-indent:0;margin:.25em 0;line-height:1.6}
+  #printBook .ptoc a.sub{margin-inline-start:1.5em;font-size:.94em}
+  #printBook .ptoc a.sub2{margin-inline-start:3em;font-size:.9em}
+}
+/* 編輯書籍資訊：換封面、改書名作者 */
+.mbox.edit{max-width:600px}
+.mbox.edit h3{font-weight:700}
+.ed-top{display:grid;grid-template-columns:132px minmax(0,1fr);gap:22px;align-items:start}
+.ed-top .cover canvas{width:100%;height:100%;object-fit:cover;display:block}
+.ed-f{display:block;margin:0 0 14px;font-size:13px;color:var(--muted)}
+.ed-f input{display:block;width:100%;margin-top:6px;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font-size:16px;outline:none}
+.ed-f input:focus{border-color:var(--accent)}
+.ed-btns{display:flex;flex-wrap:wrap;gap:8px}
+.mbox.edit .btn{min-height:40px}
+.ed-crop{margin-top:20px}
+.ed-crop .ed-btns{margin-top:12px}
+.ed-hint{font-size:13px;line-height:1.7;color:var(--muted);margin:0 0 10px}
+.ed-stage{position:relative;isolation:isolate;width:fit-content;margin:0 auto;overflow:hidden;border-radius:6px;box-shadow:0 0 0 1px var(--line);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ed-stage canvas{display:block;max-width:100%;max-height:36vh}
+.ed-box{position:absolute;box-shadow:0 0 0 9999px rgba(15,18,25,.58);outline:2px solid #fff;outline-offset:-2px;cursor:move;touch-action:none}
+.ed-box i{position:absolute;width:36px;height:36px;touch-action:none}
+.ed-box i::after{content:"";position:absolute;width:16px;height:16px;border:0 solid var(--shu)}
+.ed-box [data-h=nw]{left:0;top:0;cursor:nwse-resize}.ed-box [data-h=nw]::after{left:0;top:0;border-width:5px 0 0 5px}
+.ed-box [data-h=ne]{right:0;top:0;cursor:nesw-resize}.ed-box [data-h=ne]::after{right:0;top:0;border-width:5px 5px 0 0}
+.ed-box [data-h=sw]{left:0;bottom:0;cursor:nesw-resize}.ed-box [data-h=sw]::after{left:0;bottom:0;border-width:0 0 5px 5px}
+.ed-box [data-h=se]{right:0;bottom:0;cursor:nwse-resize}.ed-box [data-h=se]::after{right:0;bottom:0;border-width:0 5px 5px 0}
+.mbox.edit .acts{flex-wrap:wrap;position:sticky;bottom:-22px;z-index:2;margin:16px -24px -22px;padding:12px 24px 18px;background:var(--panel);border-top:1px solid var(--line);border-radius:0 0 22px 22px}
+@media (max-width:520px){.ed-top{grid-template-columns:96px minmax(0,1fr);gap:16px}.mbox.edit{padding:20px 18px 22px;max-height:88vh}.mbox.edit .acts{margin:16px -18px -22px;padding:12px 18px 16px}.mbox.edit .acts .btn{flex:1 1 auto}}
 </style>
 </head>
 <body>
@@ -413,6 +543,8 @@ html[data-theme=dark] .mbox.finish h3{color:var(--fg)}
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
+  <symbol id="i-convert" viewBox="0 0 24 24"><path d="M4 7h11l-3-3M20 17H9l3 3"/><path d="M17 4v6M7 14v6" opacity=".0"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4.5 17l5-4.5 3.5 3 3-2.5 3.5 3"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/></symbol>
 </svg>
 
@@ -426,6 +558,12 @@ html[data-theme=dark] .mbox.finish h3{color:var(--fg)}
     <input type="file" id="fileInput" accept=".epub,application/epub+zip" multiple hidden>
   </header>
 
+  <div class="install-tip" id="installTip" hidden>
+    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7.5v6M9.5 11L12 13.5 14.5 11"/></svg>
+    <p id="installText"></p>
+    <button class="btn primary" id="installGo" hidden>加入</button>
+    <button class="ib" id="installX" aria-label="不再顯示"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
   <section class="intro">
     <div class="intro-text">
       <h1>把閱讀，<br>放進日常裡。</h1>
@@ -478,7 +616,7 @@ html[data-theme=dark] .mbox.finish h3{color:var(--fg)}
   <div id="runhead"><span id="rhTitle"></span><span class="grow"></span><span id="rhClock"></span></div>
   <div id="ribbon" hidden></div>
   <div id="pages">
-    <div id="content"></div>
+    <div id="content" lang="zh-Hant-TW"></div>
     <div id="loading" hidden><div class="pageflip"><i></i></div><span id="loadingText">載入中…</span></div>
   </div>
   <div id="runfoot"><span id="rfChap"></span><span class="grow"></span><span id="rfPage"></span></div>
@@ -548,7 +686,7 @@ html[data-theme=dark] .mbox.finish h3{color:var(--fg)}
 
   <h4 class="sgh">文字</h4>
   <div class="srow"><div class="lab">字型</div><div class="ctl"><div class="fonts" id="fontChips"></div></div></div>
-  <div class="srow"><div class="lab"></div><div class="ctl"><button class="btn" id="btnLoadFont">載入自己的字型檔</button><input type="file" id="fontInput" accept=".ttf,.otf,.woff,.woff2" hidden></div></div>
+  <div class="srow"><div class="lab"></div><div class="ctl"><button class="btn" id="btnLoadFont">載入自己的字型檔</button><span class="sub">虛線框的是開源字型，點一下下載，之後離線也能用。</span><input type="file" id="fontInput" accept=".ttf,.otf,.woff,.woff2" hidden></div></div>
   <div class="srow"><label>字級</label><div class="ctl"><input type="range" data-set="fontSize" min="12" max="40" step="1"><span class="val" data-val="fontSize"></span></div></div>
   <div class="srow"><label>字距</label><div class="ctl"><input type="range" data-set="letterSpacing" min="0" max="0.3" step="0.01"><span class="val" data-val="letterSpacing"></span></div></div>
   <div class="srow"><label>行距</label><div class="ctl"><input type="range" data-set="lineHeight" min="1.2" max="3" step="0.05"><span class="val" data-val="lineHeight"></span></div></div>
@@ -569,9 +707,10 @@ html[data-theme=dark] .mbox.finish h3{color:var(--fg)}
     <button data-v="green"><i style="background:#e0eadb"></i>淡綠</button>
     <button data-v="dark"><i style="background:#16171a"></i>夜間</button>
   </div></div></div>
-  <div class="srow"><div class="lab">動畫</div><div class="ctl"><div class="togrow"><div>翻頁時滑動</div><button class="tog" data-tog="anim" aria-label="翻頁動畫"></button></div></div></div>
+  <div class="srow"><div class="lab">翻頁</div><div class="ctl"><div class="seg" data-seg="flip"><button data-v="book">翻書</button><button data-v="slide">滑動</button><button data-v="none">無</button></div></div></div>
 
   <h4 class="sgh">轉換</h4>
+  <div class="srow" id="pdfRow"><div class="lab">PDF</div><div class="ctl"><button class="btn" id="btnPdf">匯出這本書的 PDF</button> <button class="btn" id="btnTxt">匯出 TXT</button> <button class="btn" id="btnHtml">匯出 HTML</button></div></div>
   <div class="srow"><div class="lab">簡轉繁</div><div class="ctl"><div class="togrow"><div>轉成繁體（台灣用語）<div class="sub">视频→影片、软件→軟體</div></div><button class="tog" data-tog="convert" aria-label="簡轉繁"></button></div></div></div>
   <div class="srow"><div class="lab">引號</div><div class="ctl"><div class="togrow"><div>“ ” 換成「 」</div><button class="tog" data-tog="quotes" aria-label="引號轉換"></button></div></div></div>
 
@@ -580,7 +719,7 @@ html[data-theme=dark] .mbox.finish h3{color:var(--fg)}
   <div class="srow"><div class="lab">上一頁</div><div class="ctl"><button class="btn" id="kbPrev">設定按鍵</button><span class="sub" id="kbPrevV"></span></div></div>
   <div class="srow"><div class="lab"></div><div class="ctl"><button class="btn" id="kbClear">清除自訂</button><span class="sub">點「設定按鍵」後按一下藍牙翻頁器，就會記住那顆鍵。手機的音量鍵網頁收不到，翻頁器若在音量模式請切到方向鍵或翻頁模式。</span></div></div>
 
-  <div class="sfoot"><button class="btn" id="btnReset">恢復預設值</button><span class="sub">點畫面左右兩側翻頁，點中間或右下角的「⋯」叫出選單。也能滑動、按方向鍵或滾動滑鼠；Enter 鍵可開關選單，快速點兩下圖片（或按上方放大鏡）可進入看圖模式，自由放大、拖曳。</span></div>
+  <div class="sfoot"><button class="btn" id="btnReset">恢復預設值</button><span class="sub">點畫面左右兩側翻頁，點中間或右下角的「⋯」叫出選單。也能滑動、按方向鍵或滾動滑鼠；Enter 鍵可開關選單，快速點兩下圖片（或按上方放大鏡）可進入看圖模式，自由放大、拖曳。<br>版本 2026.11.18b</span></div>
 </div>
 
 <div id="selpop" hidden></div>
@@ -600,6 +739,7 @@ html[data-theme=dark] .mbox.finish h3{color:var(--fg)}
   <div class="vhint" id="vHint">滾輪或雙指縮放　拖曳移動　點兩下放大　左右鍵翻頁</div>
 </div>
 <div id="modal" hidden></div>
+<div id="backJump" hidden><button id="backJumpGo" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="backJumpTxt"></span></button><button id="backJumpX" type="button" aria-label="不用回去">×</button></div>
 <div id="toast"></div>
 
 <!-- JSZip (MIT License) https://stuk.github.io/jszip/ -->
@@ -635,14 +775,15 @@ function fmtDate(t) { const d = new Date(t); const p = n => String(n).padStart(2
 async function download(name, text, type = 'text/plain') {
   name = name.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim(); // 去掉檔名不能用的符號
   const ext = name.slice(name.lastIndexOf('.'));
+  const blob = text instanceof Blob ? text : new Blob([text], { type: type + ';charset=utf-8' });
   if (window.showSaveFilePicker) {
     try {
-      const h = await showSaveFilePicker({ suggestedName: name, types: [{ description: { '.md': 'Markdown 文件', '.txt': '純文字', '.json': '備份檔' }[ext] || '檔案', accept: { [type]: [ext] } }] });
-      const w = await h.createWritable(); await w.write(new Blob([text], { type: type + ';charset=utf-8' })); await w.close();
+      const h = await showSaveFilePicker({ suggestedName: name, types: [{ description: { '.md': 'Markdown 文件', '.txt': '純文字', '.json': '備份檔', '.epub': 'EPUB 電子書', '.html': '網頁檔' }[ext] || '檔案', accept: { [type]: [ext] } }] });
+      const w = await h.createWritable(); await w.write(blob); await w.close();
       return true;
     } catch (err) { if (err && err.name === 'AbortError') return false; /* 其他錯誤就改用一般下載 */ }
   }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' }));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   return true;
 }
@@ -683,10 +824,16 @@ const Conv = (() => {
     convert(s) {
       if (!s || !CJK.test(s)) return s;
       if (!st) { st = build(DICT.st); tw = build(DICT.tw); }
-      return run(tw, run(st, s));
+      return fixZhi(run(tw, run(st, s)));
     }
   };
 })();
+function fixZhi(s) {
+  if (s.indexOf('隻') < 0) return s;
+  return s
+    .replace(/([唯統第同單劃專純])一隻(?=[能有是要好會剩需怕顧得可在想不])/g, '$1一只')
+    .replace(/([這那])(一?)隻(?=能(?:說|算|怪|靠|等|用|是|看|讓|做|當|求|好|有|在|眼睜睜)|是|有|好|要|剩|不過)/g, '$1$2只');
+}
 const QL = '[\\u3400-\\u9FFF\\u3000-\\u303F\\uFF00-\\uFFEF\\u2026\\u2014「」『』]';
 const reQ = [
   [new RegExp('‘(?=' + QL + ')', 'g'), '『'], [new RegExp('(?<=' + QL + ')’', 'g'), '』'],
@@ -717,7 +864,7 @@ const DB = (() => {
 })();
 
 /* ================= 設定 ================= */
-const DEFAULTS = { fontSize: 20, letterSpacing: 0.04, lineHeight: 1.85, paraSpacing: 0.5, margin: 30, indent: true, align: 'justify', font: 'huninn', theme: 'auto', mode: 'h', spread: 'auto', convert: true, quotes: true, anim: true };
+const DEFAULTS = { fontSize: 20, letterSpacing: 0.04, lineHeight: 1.85, paraSpacing: 0.5, margin: 30, indent: true, align: 'justify', font: 'huninn', theme: 'auto', mode: 'h', spread: 'auto', convert: true, quotes: true, anim: true, flip: 'none' };
 let S = { ...DEFAULTS };
 const FONTS = [
   { id: 'huninn', name: '粉圓體', css: '"HuninnEmbed","jf-openhuninn-2.1","jf open 粉圓 2.1",sans-serif' },
@@ -728,8 +875,36 @@ const FONTS = [
   { id: 'system', name: '系統預設', css: 'system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif' },
 ];
 let userFonts = []; // {id,name,css}
+/* 可下載的開源字型（SIL OFL）：點一下才下載，存在這台裝置，之後離線也能用 */
+const FONT_HOME = 'https://pichun21.github.io/phoebe-portfolio/readays/fonts/';
+const DLFONTS = [
+  { id: 'genwan', name: '源雲明體', file: 'genwan.woff', size: '7 MB', css: '"dl-genwan",serif' },
+  { id: 'gensen', name: '源泉圓體', file: 'gensen.woff', size: '4 MB', css: '"dl-gensen",sans-serif' },
+  { id: 'plex', name: 'IBM Plex 黑體', file: 'plex.woff', size: '2.5 MB', css: '"dl-plex",sans-serif' },
+];
+const dlReady = new Set(), dlBusy = {};
+async function loadDlFont(f, blob) {
+  const ff = new FontFace('dl-' + f.id, await blob.arrayBuffer()); await ff.load(); document.fonts.add(ff); dlReady.add(f.id);
+}
+async function downloadDlFont(f) {
+  if (dlBusy[f.id] != null) return;
+  dlBusy[f.id] = 0; syncSettingsUI();
+  try {
+    // 網站上用同一個資料夾的檔案；離線版（直接打開檔案）就從作品集網站下載
+    const url = FONT_HOME + f.file;
+    const res = await fetch(url); if (!res.ok) throw new Error('HTTP ' + res.status);
+    const total = +res.headers.get('content-length') || 0, reader = res.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; if (total) { dlBusy[f.id] = Math.round(got / total * 100); syncSettingsUI(); } }
+    const blob = new Blob(parts, { type: 'font/woff' });
+    await loadDlFont(f, blob); await DB.put('kv', blob, 'dlfont:' + f.id);
+    delete dlBusy[f.id]; await setSetting('font', f.id); toast(`已下載「${f.name}」，之後離線也能用`);
+  } catch (err) {
+    delete dlBusy[f.id]; syncSettingsUI();
+    toast(navigator.onLine === false ? '需要連上網路才能下載字型' : '字型下載失敗，請稍後再試', 3200);
+  }
+}
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
-function fontCss() { const f = FONTS.concat(userFonts).find(f => f.id === S.font) || FONTS[0]; return f.css; }
+function fontCss() { const f = FONTS.concat(DLFONTS.filter(d => dlReady.has(d.id)), userFonts).find(f => f.id === S.font) || FONTS[0]; return f.css; }
 function applyLook() {
   const theme = S.theme === 'auto' ? (darkMQ.matches ? 'dark' : 'light') : S.theme;
   document.documentElement.dataset.theme = theme;
@@ -753,7 +928,7 @@ async function setSetting(k, v) {
     else renderLibrary();
     return;
   }
-  if (k === 'anim') return;
+  if (k === 'anim' || k === 'flip') return;
   if (R.book && old !== v) relayout();
 }
 
@@ -874,6 +1049,556 @@ function promptFinish() {
     <div class="acts"><button class="btn" data-x>先不要</button><button class="btn primary" id="btnFinishYes">標示為讀完</button></div></div>`);
   $('#btnFinishYes').onclick = async () => { closeModal(); await setFinished(rec.id, true); };
 }
+/* ================= 匯出繁體版 EPUB：整本書轉成台灣用語的繁體，另存新檔（原書不動） ================= */
+const toTrad = s => { s = Conv.convert(s); return S.quotes ? fixQuotes(s) : s; };
+// 只轉換標籤之間的文字，不動標籤、屬性和檔名；<script>/<style>/<dc:identifier> 內容保持原樣
+function convertMarkup(src) {
+  const parts = src.split(/(<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<[^>]+>)/);
+  let skip = null, out = '';
+  for (const p of parts) {
+    if (!p) continue;
+    if (p[0] === '<') {
+      const m = p.match(/^<\/?\s*([\w:.-]+)/), tag = m ? m[1].toLowerCase() : '';
+      if (skip) { if (p.startsWith('</') && tag === skip) skip = null; out += p; continue; }
+      if (!p.startsWith('</') && !p.endsWith('/>') && /^(script|style|dc:identifier|identifier)$/.test(tag)) skip = tag;
+      // 語言標記改成台灣繁體
+      out += p.replace(/((?:xml:)?lang\s*=\s*["'])zh(?:[-_](?:cn|hans|sg|hans-cn))?(["'])/gi, '$1zh-TW$2')
+        .replace(/(\s(?:alt|title)\s*=\s*)(["'])([^"']*)\2/gi, (m, k, q, v) => k + q + toTrad(v) + q); // 圖片替代文字、提示文字也轉
+    } else out += skip ? p : toTrad(p);
+  }
+  return out.replace(/(<dc:language[^>]*>)\s*zh(?:[-_](?:cn|hans|sg|hans-cn))?\s*(<\/dc:language>)/gi, '$1zh-TW$2');
+}
+function decodeText(u8) {
+  const head = new TextDecoder('ascii').decode(u8.subarray(0, 200));
+  const m = head.match(/encoding\s*=\s*["']([\w-]+)["']/i);
+  const enc = m ? m[1].toLowerCase() : 'utf-8';
+  let s;
+  try { s = new TextDecoder(enc).decode(u8); } catch (e) { s = new TextDecoder('utf-8').decode(u8); }
+  if (s.charCodeAt(0) === 0xFEFF) s = s.slice(1);
+  if (m && !/^utf-?8$/.test(enc)) s = s.replace(/encoding\s*=\s*["'][\w-]+["']/i, 'encoding="utf-8"');
+  return s;
+}
+async function exportTradEpub(b) {
+  const file = await DB.get('files', b.id); if (!file) { toast('找不到書檔，請重新匯入'); return; }
+  try {
+    toast('轉換中…', 60000);
+    const zip = await loadBookZip(file, b, true);
+    await parsePackage(zip); // 有 DRM 的書會在這裡停下
+    const out = new JSZip();
+    out.file('mimetype', 'application/epub+zip', { compression: 'STORE', createFolders: false }); // EPUB 規定 mimetype 要放第一個、不壓縮
+    const names = Object.keys(zip.files).filter(n => !zip.files[n].dir && n !== 'mimetype');
+    const TEXT = /\.(x?html?|xml|opf|ncx|svg)$/i;
+    let done = 0;
+    for (const n of names) {
+      const f = zip.files[n];
+      if (TEXT.test(n) && !/^META-INF\/(encryption|signatures|rights)\.xml$/i.test(n)) {
+        const s = decodeText(await f.async('uint8array'));
+        out.file(n, convertMarkup(s), { date: f.date, createFolders: false });
+      } else out.file(n, await f.async('uint8array'), { date: f.date, binary: true, createFolders: false });
+      if (++done % 10 === 0) { $('#toast').textContent = `轉換中…（${done} / ${names.length}）`; await sleep(0); }
+    }
+    const blob = await out.generateAsync({ type: 'blob', mimeType: 'application/epub+zip', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+    $('#toast').classList.remove('on');
+    const ok = await download(`${toTrad(b.title)}（繁體）.epub`, blob, 'application/epub+zip');
+    if (ok) toast('已匯出繁體版 EPUB，可以放進其他閱讀器使用', 3200);
+  } catch (e) { console.error(e); toast('轉換失敗：' + e.message, 4000); }
+}
+
+
+/* ================= 匯出 PDF（用瀏覽器的「列印 → 另存為 PDF」，字型、簡轉繁、直橫排都照目前的閱讀設定） ================= */
+const PAPERS = { A5: [148, 210], B6: [128, 182], A4: [210, 297] };
+let P = { paper: 'A5', pt: 0, margin: 16, cover: true, toc: true };
+function pdfDialog(b) {
+  if (!P.pt) P.pt = Math.max(8, Math.min(16, Math.round(S.fontSize * 0.55 * 2) / 2)); // 螢幕 20px ≈ 紙本 11pt
+  const fname = (FONTS.concat(DLFONTS.filter(d => dlReady.has(d.id)), userFonts).find(f => f.id === S.font) || FONTS[0]).name;
+  const seg = (k, opts) => `<div class="seg" data-pseg="${k}">${opts.map(([v, t]) => `<button data-v="${v}" class="${String(P[k]) === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  openModal(`<div class="mbox pdf"><h3>匯出 PDF</h3>
+    <div class="quote">${esc(cv(b.title))}</div>
+    <div class="prow"><b>紙張</b>${seg('paper', [['A5', 'A5（一般書）'], ['B6', 'B6（口袋書）'], ['A4', 'A4']])}</div>
+    <div class="prow"><b>字級</b><input type="range" id="pPt" min="8" max="16" step="0.5" value="${P.pt}"><span class="val" id="pPtV">${P.pt} pt</span></div>
+    <div class="prow"><b>頁邊距</b><input type="range" id="pMg" min="8" max="30" step="1" value="${P.margin}"><span class="val" id="pMgV">${P.margin} mm</span></div>
+    <div class="prow"><b>封面</b>${seg('cover', [['true', '放封面'], ['false', '不放']])}</div>
+    <div class="prow"><b>目錄</b>${seg('toc', [['true', '加目錄頁（可點）'], ['false', '不加']])}</div>
+    <p class="pnote">其他照目前的閱讀設定：字型「${esc(fname)}」、${S.mode === 'v' ? '直排' : '橫排'}、行距 ${S.lineHeight}、${S.convert ? '簡轉繁' : '不轉繁體'}${S.quotes ? '、「」引號' : ''}。<br>
+    按「產生 PDF」後會跳出列印視窗，目的地選「<b>另存為 PDF</b>」（iPhone／iPad 在預覽頁按「分享」→「儲存到檔案」），紙張大小選和上面一樣的尺寸、邊界選「預設」。</p>
+    <div class="acts"><button class="btn" data-x>取消</button><button class="btn primary" id="pGo">產生 PDF</button></div></div>`, 'pdf');
+  $$('[data-pseg]').forEach(g => g.onclick = e => {
+    const x = e.target.closest('button'); if (!x) return;
+    const k = g.dataset.pseg; P[k] = k === 'cover' || k === 'toc' ? x.dataset.v === 'true' : x.dataset.v;
+    $$('button', g).forEach(y => y.classList.toggle('on', y === x));
+  });
+  $('#pPt').oninput = e => { P.pt = +e.target.value; $('#pPtV').textContent = P.pt + ' pt'; };
+  $('#pMg').oninput = e => { P.margin = +e.target.value; $('#pMgV').textContent = P.margin + ' mm'; };
+  $('#pGo').onclick = () => { closeModal(); exportPdf(b); };
+}
+let pdfBusy = false;
+async function exportPdf(b) {
+  if (pdfBusy) return;
+  const file = await DB.get('files', b.id); if (!file) { toast('找不到書檔，請重新匯入'); return; }
+  pdfBusy = true;
+  let keep = R.book;
+  { const old = $('#printBook'); if (old) old.remove(); const os = $('#printPage'); if (os) os.remove(); }
+  const urls = [];
+  const box = document.createElement('div'); box.id = 'printBook'; box.lang = 'zh-Hant-TW';
+  const style = document.createElement('style'); style.id = 'printPage';
+  const oldTitle = document.title;
+  const cleanup = () => {
+    box.remove(); style.remove(); document.title = oldTitle; document.documentElement.classList.remove('pv');
+    for (const u of urls) URL.revokeObjectURL(u);
+    pdfBusy = false;
+  };
+  try {
+    toast('準備 PDF…', 120000);
+    const zip = await loadBookZip(file, b);
+    const pkg = await parsePackage(zip);
+    // 借用閱讀器的章節處理（清掉腳本、簡轉繁、圖片路徑）；用完就把原本開著的書還回去
+    keep = R.book; R.book = { zip, spine: pkg.spine, imgCache: new Map() };
+    const title = cv(pkg.title || b.title), author = cv(pkg.author || b.author || '');
+    if (P.cover && pkg.coverPath) {
+      const u = await imgURL(pkg.coverPath);
+      if (u) { const c = document.createElement('div'); c.className = 'pcover'; c.innerHTML = `<img src="${u}" alt="">`; box.appendChild(c); }
+    }
+    if (P.cover && !box.firstChild) {
+      const t = document.createElement('div'); t.className = 'ptitle'; t.innerHTML = `<h1>${esc(title)}</h1>${author ? `<p>${esc(author)}</p>` : ''}`; box.appendChild(t);
+    }
+    const coverPath = pkg.coverPath || '';
+    const pathIndex = new Map(pkg.spine.map((x, i) => [x.path, i]));
+    for (let i = 0; i < pkg.spine.length; i++) {
+      let dom; try { dom = await chapterDOM(i); } catch (e) { continue; }
+      // 開頭只有一張封面圖的章節，已經放過封面就略過
+      if (P.cover && coverPath && i < 2 && !dom.textContent.trim()) { const im = dom.querySelectorAll('[data-src]'); if (im.length === 1 && im[0].dataset.src === coverPath) continue; }
+      if (!dom.textContent.trim() && !dom.querySelector('[data-src],img,svg,image')) continue;
+      for (const el of dom.querySelectorAll('[id]')) el.id = 'p' + i + '-' + el.id;
+      for (const a of dom.querySelectorAll('a')) {
+        if (a.dataset.ext) continue;
+        const j = pathIndex.get(a.dataset.path);
+        if (j == null) { a.removeAttribute('href'); continue; }
+        a.setAttribute('href', '#' + (a.dataset.frag ? 'p' + j + '-b-' + a.dataset.frag : 'pc-' + j));
+      }
+      dom.className = 'pchap'; dom.id = 'pc-' + i;
+      box.appendChild(dom);
+      if (i % 5 === 0) { $('#toast').textContent = `準備 PDF…（${i + 1} / ${pkg.spine.length} 章）`; await sleep(0); }
+    }
+    if (P.toc) {
+      let toc = []; try { toc = await parseToc(zip, pkg); } catch (e) { }
+      const items = toc.map(t => {
+        const j = pathIndex.get(t.path); if (j == null) return '';
+        const id = t.frag && box.querySelector('#' + CSS.escape('p' + j + '-b-' + t.frag)) ? 'p' + j + '-b-' + t.frag : 'pc-' + j;
+        if (!box.querySelector('#' + CSS.escape(id))) return '';
+        return `<a href="#${id}" class="${t.level === 1 ? 'sub' : t.level > 1 ? 'sub2' : ''}">${esc(cv(t.label))}</a>`;
+      }).join('');
+      if (items) {
+        const d = document.createElement('div'); d.className = 'ptoc'; d.innerHTML = `<h2>${esc(cv('目錄'))}</h2>${items}`;
+        box.insertBefore(d, box.querySelector('.pchap'));
+      }
+    }
+    // 書裡的連結：目標不存在就改成跳到那一章開頭
+    for (const a of box.querySelectorAll('.pchap a[href^="#p"]')) {
+      if (!box.querySelector(a.getAttribute('href').replace(/^#(.*)$/, (m, x) => '#' + CSS.escape(x)))) { const m = a.getAttribute('href').match(/^#p(\d+)-/); if (m) a.setAttribute('href', '#pc-' + m[1]); else a.removeAttribute('href'); }
+    }
+    $('#toast').textContent = '載入圖片…';
+    await loadImages(box);
+    for (const u of R.book.imgCache.values()) urls.push(u);
+    R.book = keep;
+    const [w, h] = PAPERS[P.paper] || PAPERS.A5;
+    style.textContent = `@page{size:${w}mm ${h}mm;margin:${P.margin}mm}`;
+    box.style.setProperty('--pfs', P.pt + 'pt');
+    box.style.setProperty('--pff', fontCss());
+    document.head.appendChild(style);
+    document.documentElement.classList.toggle('pv', S.mode === 'v'); // 直排要整頁設成直書，瀏覽器才會正確分頁
+    document.body.appendChild(box);
+    document.title = title + (author ? '｜' + author : ''); // 存檔時預設的檔名
+    try { await document.fonts.ready; } catch (e) { }
+    await frame();
+    $('#toast').classList.remove('on');
+    pdfBusy = false;
+    const mobile = /Mobile|Android|iPhone|iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+    // 電腦版列印視窗關掉才會回來；手機版 print() 不等，所以留久一點再清掉（畫面上看不到它）
+    if (!mobile) addEventListener('afterprint', () => setTimeout(cleanup, 300), { once: true });
+    else setTimeout(cleanup, 10 * 60000);
+    window.print();
+  } catch (e) {
+    console.error(e); R.book = keep; cleanup();
+    toast('匯出失敗：' + e.message, 4000);
+  }
+}
+
+/* ================= 下拉重新整理（只在書櫃頁） ================= */
+(() => {
+  const el = document.createElement('div'); el.id = 'ptr';
+  el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';
+  document.body.appendChild(el);
+  const lib = $('#library'), TH = 80;
+  let y0 = null, x0 = 0, dy = 0, on = false;
+  const set = d => { const t = Math.min(d, 130) * 0.6; el.style.transform = `translateY(${t - 50}px)`; el.style.opacity = Math.min(1, d / TH); el.firstChild.style.transform = `rotate(${d * 2.4}deg)`; el.classList.toggle('ready', d >= TH); };
+  const reset = () => { el.style.transition = 'transform .25s,opacity .25s'; el.style.transform = 'translateY(-50px)'; el.style.opacity = 0; setTimeout(() => { el.style.transition = ''; }, 260); };
+  addEventListener('touchstart', e => {
+    y0 = null; on = false;
+    if (R.book || e.touches.length !== 1 || !lib || !lib.contains(e.target) || (document.scrollingElement || document.documentElement).scrollTop > 0) return;
+    if (document.querySelector('#modal:not([hidden]), #settings.on, #scrim.on')) return;
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0;
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (y0 == null) return;
+    const t = e.touches[0]; dy = t.clientY - y0;
+    if (!on) { if (Math.abs(t.clientX - x0) > Math.abs(dy) || dy < 8) { if (dy < 0 || Math.abs(t.clientX - x0) > 12) y0 = null; return; } on = true; }
+    if ((document.scrollingElement || document.documentElement).scrollTop > 0) { y0 = null; on = false; reset(); return; }
+    set(dy);
+  }, { passive: true });
+  addEventListener('touchend', () => {
+    if (y0 == null || !on) { y0 = null; return; }
+    y0 = null; on = false;
+    if (dy >= TH) { el.classList.add('spin'); el.style.transform = 'translateY(0)'; el.style.opacity = 1; setTimeout(() => location.reload(), 350); }
+    else reset();
+  });
+  addEventListener('touchcancel', () => { if (on) reset(); y0 = null; on = false; });
+})();
+
+/* ================= 匯出 TXT（給螢幕報讀軟體用：純文字、簡轉繁、每章有標題行、圖片改成文字說明、註釋保留） ================= */
+const TXT_BLOCK = /^(p|div|h[1-6]|li|dt|dd|blockquote|pre|tr|section|article|aside|header|footer|figure|figcaption|table|ul|ol|dl|nav|hr|caption)$/;
+function domToText(root) {
+  const out = [];
+  let line = '';
+  const flush = () => { const t = line.replace(/[ \t 　]+/g, m => m.includes('　') ? '　' : ' ').trim(); if (t) out.push(t); line = ''; };
+  const walk = n => {
+    if (n.nodeType === 3) { line += n.data.replace(/\s+/g, ' '); return; }
+    if (n.nodeType !== 1) return;
+    const t = n.localName;
+    if (t === 'br') { flush(); return; }
+    if (t === 'img' || t === 'image') { const alt = (n.getAttribute('alt') || n.getAttribute('title') || '').trim(); if (alt && !/^(cover|image|img|圖片?)$/i.test(alt)) line += `〔圖：${alt}〕`; return; }
+    if (t === 'svg' && !n.querySelector('text')) { for (const c of n.querySelectorAll('image')) walk(c); return; }
+    if (t === 'rt' || t === 'rp') return; // 注音／拼音不唸
+    const isNote = n.dataset && n.dataset.fn;
+    const blk = TXT_BLOCK.test(t) || isNote;
+    const head = /^h[1-6]$/.test(t);
+    if (blk) flush();
+    if (head) out.push('');
+    if (isNote) line += '【註】';
+    if ((t === 'sup' || /noteref/.test(n.getAttribute('epub:type') || n.getAttributeNS('http://www.idpf.org/2007/ops', 'type') || '')) && /^\s*[\[(（〔]?[\d０-９*※]{1,4}[\])）〕]?\s*$/.test(n.textContent)) { line += '〔註' + n.textContent.replace(/[\s\[\]()（）〔〕]/g, '') + '〕'; return; }
+    if (t === 'td' || t === 'th') { for (const c of n.childNodes) walk(c); line += '　'; return; }
+    for (const c of n.childNodes) walk(c);
+    if (blk) flush();
+    if (head) out.push('');
+  };
+  walk(root); flush();
+  return out.join('\n').replace(/【註】\n+/g, '【註】').replace(/\n{3,}/g, '\n\n').trim();
+}
+/* 匯出 HTML：真正的標題（NVDA 按 H 跳章）、可點的目錄和註釋、圖片換成文字說明，單一檔案不用安裝 */
+async function exportHtml(b) {
+  if (txtBusy) return;
+  const file = await DB.get('files', b.id); if (!file) { toast('找不到書檔，請重新匯入'); return; }
+  txtBusy = true; const keep = R.book;
+  try {
+    toast('準備 HTML…', 120000);
+    const zip = await loadBookZip(file, b);
+    const pkg = await parsePackage(zip);
+    R.book = { zip, spine: pkg.spine, imgCache: new Map() };
+    const title = cv(pkg.title || b.title), author = cv(pkg.author || b.author || '');
+    let toc = []; try { toc = await parseToc(zip, pkg); } catch (e) { }
+    const tocBy = new Map(); for (const t of toc) if (!t.frag && !tocBy.has(t.path)) tocBy.set(t.path, cv(t.label));
+    const pathIndex = new Map(pkg.spine.map((x, i) => [x.path, i]));
+    const box = document.createElement('main');
+    for (let i = 0; i < pkg.spine.length; i++) {
+      let dom; try { dom = await chapterDOM(i); } catch (e) { continue; }
+      for (const im of dom.querySelectorAll('img,svg')) {
+        const alt = ((im.getAttribute('alt') || im.getAttribute('title') || (im.querySelector && im.querySelector('title') || {}).textContent || '') + '').trim();
+        if (alt && !/^(cover|image|img|圖片?)$/i.test(alt)) { const sp = document.createElement('span'); sp.textContent = '〔圖：' + alt + '〕'; im.replaceWith(sp); } else im.remove();
+      }
+      dom.querySelectorAll('rt,rp').forEach(x => x.remove());
+      if (!dom.textContent.trim()) continue;
+      for (const el of dom.querySelectorAll('[id]')) el.id = 'p' + i + '-' + el.id;
+      for (const a of dom.querySelectorAll('a')) {
+        const j = pathIndex.get(a.dataset.path);
+        if (a.dataset.ext) { } else if (j == null) a.removeAttribute('href');
+        else a.setAttribute('href', '#' + (a.dataset.frag ? 'p' + j + '-b-' + a.dataset.frag : 'c' + j));
+      }
+      for (const el of [dom, ...dom.querySelectorAll('*')]) {
+        if (el.dataset && el.dataset.fn) el.setAttribute('role', 'note');
+        for (const at of [...el.attributes]) if (!/^(id|href|role|lang|colspan|rowspan|scope)$/.test(at.name)) el.removeAttribute(at.name);
+      }
+      const sec = document.createElement('section'); sec.id = 'c' + i;
+      const name = tocBy.get(pkg.spine[i].path);
+      if (!dom.querySelector('h1,h2,h3') && name) { const h = document.createElement('h2'); h.textContent = name; sec.appendChild(h); }
+      while (dom.firstChild) sec.appendChild(dom.firstChild);
+      box.appendChild(sec);
+      if (i % 5 === 0) { $('#toast').textContent = `準備 HTML…（${i + 1} / ${pkg.spine.length} 章）`; await sleep(0); }
+    }
+    for (const a of box.querySelectorAll('a[href^="#p"]')) if (!box.querySelector('#' + CSS.escape(a.getAttribute('href').slice(1)))) { const m = a.getAttribute('href').match(/^#p(\d+)-/); a.setAttribute('href', '#c' + m[1]); }
+    R.book = keep;
+    const tocHtml = toc.map(t => { const j = pathIndex.get(t.path); if (j == null) return ''; let id = t.frag ? 'p' + j + '-b-' + t.frag : 'c' + j; if (!box.querySelector('#' + CSS.escape(id))) id = 'c' + j; if (!box.querySelector('#' + CSS.escape(id))) return ''; return `<li style="margin-left:${(t.level || 0) * 1.5}em"><a href="#${id}">${esc(cv(t.label))}</a></li>`; }).join('');
+    const html = `<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
+<style>body{max-width:42em;margin:2em auto;padding:0 1.2em;font:1.15rem/1.9 "Microsoft JhengHei","PingFang TC",sans-serif;color:#111;background:#fff}h1,h2,h3,h4{line-height:1.4}nav ol{list-style:none;padding:0}section{border-top:1px solid #ccc;margin-top:2.5em;padding-top:1em}[role=note]{font-size:.92em;color:#333;border-left:3px solid #ccc;padding-left:.8em}a{color:#1a4fa0}table{border-collapse:collapse}td,th{border:1px solid #999;padding:.2em .4em}</style></head>
+<body><header><h1>${esc(title)}</h1>${author ? `<p>作者：${esc(author)}</p>` : ''}</header>
+${tocHtml ? `<nav aria-label="目錄"><h2>目錄</h2><ol>${tocHtml}</ol></nav>` : ''}
+${box.innerHTML}
+</body></html>`;
+    $('#toast').classList.remove('on');
+    if (await download(title + '.html', html, 'text/html')) toast('已匯出 HTML');
+  } catch (e) {
+    console.error(e); R.book = keep; toast('匯出失敗：' + e.message, 4000);
+  } finally { txtBusy = false; }
+}
+let txtBusy = false;
+async function exportTxt(b) {
+  if (txtBusy) return;
+  const file = await DB.get('files', b.id); if (!file) { toast('找不到書檔，請重新匯入'); return; }
+  txtBusy = true; const keep = R.book;
+  try {
+    toast('準備 TXT…', 120000);
+    const zip = await loadBookZip(file, b);
+    const pkg = await parsePackage(zip);
+    R.book = { zip, spine: pkg.spine, imgCache: new Map() };
+    const title = cv(pkg.title || b.title), author = cv(pkg.author || b.author || '');
+    let toc = []; try { toc = await parseToc(zip, pkg); } catch (e) { }
+    const tocBy = new Map(); for (const t of toc) if (!t.frag && !tocBy.has(t.path)) tocBy.set(t.path, cv(t.label));
+    const parts = [title + (author ? '\n作者：' + author : '')];
+    if (toc.length) parts.push('目錄\n' + toc.map(t => (t.level ? '　'.repeat(t.level) : '') + cv(t.label)).join('\n'));
+    for (let i = 0; i < pkg.spine.length; i++) {
+      let dom; try { dom = await chapterDOM(i); } catch (e) { continue; }
+      const text = domToText(dom); if (!text) continue;
+      const name = tocBy.get(pkg.spine[i].path);
+      // 每章前面放分隔行，報讀時好分辨；章名已經在內文第一行就不重複
+      parts.push('＝＝＝＝＝＝＝＝' + (name && !text.startsWith(name) ? '\n' + name : ''), text);
+      if (i % 5 === 0) { $('#toast').textContent = `準備 TXT…（${i + 1} / ${pkg.spine.length} 章）`; await sleep(0); }
+    }
+    R.book = keep;
+    const body = '﻿' + parts.join('\n\n').replace(/\n/g, '\r\n') + '\r\n'; // UTF-8 BOM＋Windows 換行，記事本和報讀軟體都能正確顯示
+    $('#toast').classList.remove('on');
+    if (await download(title + '.txt', body, 'text/plain')) toast('已匯出 TXT');
+  } catch (e) {
+    console.error(e); R.book = keep; toast('匯出失敗：' + e.message, 4000);
+  } finally { txtBusy = false; }
+}
+
+/* ================= 編輯書籍資訊：換封面、改書名作者 =================
+   修改只存在書櫃紀錄（books），原本的書檔不動；開書和匯出時才把修改套進記憶體裡的書檔。
+   章節順序不變，所以劃線、書籤、進度都不受影響。 */
+const editedOf = b => !!(b && (b.coverEdited || b.metaEdited));
+async function loadBookZip(file, b, forExport) {
+  const zip = await JSZip.loadAsync(file);
+  if (editedOf(b)) { try { await applyEdits(zip, b, forExport); } catch (e) { console.warn(e); if (forExport) throw e; } }
+  return zip;
+}
+const xmlOut = doc => '<?xml version="1.0" encoding="utf-8"?>\n' + new XMLSerializer().serializeToString(doc).replace(/^\s*<\?xml[^>]*\?>\s*/, '');
+function relPath(from, to) {
+  const a = dirOf(from).split('/').filter(Boolean), t = to.split('/'); let i = 0;
+  while (i < a.length && i < t.length - 1 && a[i] === t[i]) i++;
+  return '../'.repeat(a.length - i) + t.slice(i).map(encodeURIComponent).join('/');
+}
+async function blobImage(blob) {
+  const u = URL.createObjectURL(blob), im = new Image();
+  try { await new Promise((ok, no) => { im.onload = ok; im.onerror = () => no(new Error('這張圖片無法讀取，請改用 JPG 或 PNG')); im.src = u; }); return im; }
+  finally { setTimeout(() => URL.revokeObjectURL(u), 1000); }
+}
+const canvasBlob = (c, type, q) => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('圖片處理失敗')), type, q));
+async function applyEdits(zip, b, forExport) {
+  const pkg = await parsePackage(zip);
+  const opfFile = zfile(zip, pkg.opfPath), opf = parseXML(decodeText(await opfFile.async('uint8array')));
+  if (!opf) throw new Error('書檔的資訊檔格式有誤，無法套用修改');
+  const O = NS.opf, metaEl = tagsNS(opf, O, 'metadata')[0], manEl = tagsNS(opf, O, 'manifest')[0], spineEl = tagsNS(opf, O, 'spine')[0];
+  if (!metaEl || !manEl || !spineEl) throw new Error('書檔的資訊檔不完整，無法套用修改');
+  const make = (tag, attrs) => { const e = opf.createElementNS(O, (manEl.prefix ? manEl.prefix + ':' : '') + tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  const metas = () => tagsNS(opf, O, 'meta');
+
+  if (b.metaEdited) {
+    const dcNew = (n, text) => { const e = opf.createElementNS(NS.dc, 'dc:' + n); e.textContent = text; return e; };
+    const ti = tagsNS(opf, NS.dc, 'title')[0];
+    if (ti) ti.textContent = b.title; else metaEl.appendChild(dcNew('title', b.title));
+    for (const m of metas()) if (m.getAttribute('name') === 'calibre:title_sort') m.setAttribute('content', b.title);
+    if ((b.author || '') !== pkg.author) {
+      for (const c of tagsNS(opf, NS.dc, 'creator')) {
+        const id = c.getAttribute('id');
+        if (id) for (const m of metas()) if (m.getAttribute('refines') === '#' + id) m.remove();
+        c.remove();
+      }
+      for (const n of (b.author || '').split('、').map(x => x.trim()).filter(Boolean)) metaEl.appendChild(dcNew('creator', n));
+    }
+  }
+
+  if (b.coverEdited && b.cover) {
+    const im = await blobImage(b.cover), w = im.naturalWidth, h = im.naturalHeight;
+    // 開頭「只有一張圖、沒有文字」的頁面就是封面頁
+    const pages = [];
+    for (const sp of pkg.spine.slice(0, 3)) {
+      const f = zfile(zip, sp.path); if (!f) continue;
+      const doc = parseXML(fixEntities(decodeText(await f.async('uint8array'))), 'application/xhtml+xml'); if (!doc) continue;
+      const body = doc.getElementsByTagNameNS(NS.xhtml, 'body')[0]; if (!body || body.textContent.trim()) continue;
+      const ims = Array.from(body.getElementsByTagName('*')).filter(e => e.localName === 'img' || e.localName === 'image'); if (ims.length !== 1) continue;
+      const el = ims[0], href = el.localName === 'img' ? el.getAttribute('src') : el.getAttributeNS(NS.xlink, 'href') || el.getAttribute('href');
+      if (href) pages.push({ f, doc, el, path: sp.path, src: resolvePath(sp.path, href), first: sp === pkg.spine[0] });
+    }
+    const same = (x, y) => !!x && !!y && x.toLowerCase() === y.toLowerCase();
+    const coverPages = pages.filter(p => same(p.src, pkg.coverPath) || (p.first && (!pkg.coverPath || /cover|titlepage/i.test(p.path + ' ' + p.src))));
+    const oldPath = pkg.coverPath || (coverPages[0] && coverPages[0].src) || '';
+    const oldItem = [...pkg.manifest.values()].find(m => same(m.href, oldPath));
+    const isJpg = oldItem && /jpe?g/i.test(oldItem.type), isPng = oldItem && /png/i.test(oldItem.type);
+    let path, itemId;
+    if (isJpg || isPng) { // 直接換掉同一個檔案，格式跟著原本的走
+      const zf = zfile(zip, oldPath); path = zf ? zf.name : oldPath; itemId = oldItem.id;
+      let data = b.cover;
+      if (isPng || b.cover.type !== 'image/jpeg') {
+        const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0);
+        data = await canvasBlob(c, isPng ? 'image/png' : 'image/jpeg', .92);
+      }
+      zip.file(path, await data.arrayBuffer(), { createFolders: false });
+    } else { // 沒有封面，或封面是其他格式：加一個新檔
+      path = dirOf(pkg.opfPath) + 'readays-cover.jpg'; itemId = 'readays-cover';
+      zip.file(path, await b.cover.arrayBuffer(), { createFolders: false });
+      manEl.appendChild(make('item', { id: itemId, href: 'readays-cover.jpg', 'media-type': 'image/jpeg' }));
+    }
+    // 封面標記：EPUB 2 和 EPUB 3 的寫法都補上，各家閱讀器才認得
+    const v3 = parseFloat(opf.documentElement.getAttribute('version')) >= 3;
+    for (const it of tagsNS(opf, O, 'item')) {
+      const ps = (it.getAttribute('properties') || '').split(/\s+/).filter(x => x && x !== 'cover-image');
+      if (v3 && it.getAttribute('id') === itemId) ps.push('cover-image');
+      if (ps.length) it.setAttribute('properties', ps.join(' ')); else it.removeAttribute('properties');
+    }
+    const cms = metas().filter(m => m.getAttribute('name') === 'cover'); cms.slice(1).forEach(m => m.remove());
+    if (cms[0]) cms[0].setAttribute('content', itemId); else metaEl.appendChild(make('meta', { name: 'cover', content: itemId }));
+    // 封面頁：指到新圖、修正比例，避免被拉寬或壓扁
+    for (const p of coverPages) {
+      const ref = relPath(p.path, path);
+      if (p.el.localName === 'image') {
+        p.el.removeAttribute('href'); p.el.setAttributeNS(NS.xlink, 'xlink:href', ref);
+        p.el.setAttribute('width', w); p.el.setAttribute('height', h); p.el.removeAttribute('x'); p.el.removeAttribute('y');
+        const svg = p.el.closest('svg'); if (svg) { svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); }
+      } else {
+        p.el.setAttribute('src', ref); p.el.removeAttribute('srcset');
+        if (/^\d+(px)?$/.test(p.el.getAttribute('width') || '') && p.el.hasAttribute('height')) p.el.setAttribute('height', Math.round(parseInt(p.el.getAttribute('width'), 10) * h / w));
+      }
+      zip.file(p.f.name, xmlOut(p.doc), { createFolders: false });
+    }
+    // 原本完全沒有封面頁的書，匯出時補一頁（在讀日子裡閱讀時不補，章節位置才不會跑掉）
+    if (forExport && !coverPages.length && !pkg.coverPath) {
+      const pg = dirOf(pkg.opfPath) + 'readays-cover.xhtml';
+      zip.file(pg, `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml"><head><title>封面</title><style type="text/css">body{margin:0;text-align:center}img{max-width:100%;max-height:100%}</style></head><body><div><img src="${relPath(pg, path)}" alt="封面"/></div></body></html>`, { createFolders: false });
+      manEl.appendChild(make('item', { id: 'readays-cover-page', href: 'readays-cover.xhtml', 'media-type': 'application/xhtml+xml' }));
+      spineEl.insertBefore(make('itemref', { idref: 'readays-cover-page' }), spineEl.firstChild);
+    }
+  }
+  zip.file(opfFile.name, xmlOut(opf), { createFolders: false });
+}
+async function exportEpub(b) {
+  const file = await DB.get('files', b.id); if (!file) { toast('找不到書檔，請重新匯入'); return; }
+  try {
+    toast('準備 EPUB…', 60000);
+    const zip = await loadBookZip(file, b, true);
+    const out = new JSZip();
+    out.file('mimetype', 'application/epub+zip', { compression: 'STORE', createFolders: false });
+    for (const n of Object.keys(zip.files)) { const f = zip.files[n]; if (!f.dir && n !== 'mimetype') out.file(n, await f.async('uint8array'), { date: f.date, binary: true, createFolders: false }); }
+    const blob = await out.generateAsync({ type: 'blob', mimeType: 'application/epub+zip', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+    $('#toast').classList.remove('on');
+    if (await download(`${cv(b.title)}.epub`, blob, 'application/epub+zip')) toast('已匯出 EPUB', 2600);
+  } catch (e) { console.error(e); toast('匯出失敗：' + e.message, 4000); }
+}
+/* 找白邊：只有「白邊旁邊整排都是圖」才裁，白底設計的封面不會被裁到文字 */
+function findMargins(cv0) {
+  const k = Math.min(1, 500 / Math.max(cv0.width, cv0.height)), w = Math.max(1, Math.round(cv0.width * k)), h = Math.max(1, Math.round(cv0.height * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(cv0, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data, ink = (x, y) => { const i = (y * w + x) * 4; return Math.min(d[i], d[i + 1], d[i + 2]) < 238; };
+  const col = (x, a, z) => { let n = 0; for (let y = a; y < z; y++) n += ink(x, y); return n / (z - a); };
+  const row = (y, a, z) => { let n = 0; for (let x = a; x < z; x++) n += ink(x, y); return n / (z - a); };
+  let L = 0, R0 = w, T = 0, B = h;
+  while (L < w && col(L, 0, h) < .01) L++;
+  if (L === w) return { x: 0, y: 0, w: 1, h: 1 };
+  while (col(R0 - 1, 0, h) < .01) R0--;
+  while (row(T, 0, w) < .01) T++;
+  while (row(B - 1, 0, w) < .01) B--;
+  const pad = 1, solid = v => v > .6; // 往內多吃 1 點，去掉縮圖造成的淡邊
+  const l = L && solid(col(Math.min(L + 2, w - 1), T, B)) ? L + pad : 0, r = R0 < w && solid(col(Math.max(R0 - 3, 0), T, B)) ? R0 - pad : w;
+  const t = T && solid(row(Math.min(T + 2, h - 1), L, R0)) ? T + pad : 0, bt = B < h && solid(row(Math.max(B - 3, 0), L, R0)) ? B - pad : h;
+  if (r - l < w * .15 || bt - t < h * .15) return { x: 0, y: 0, w: 1, h: 1 };
+  return { x: l / w, y: t / h, w: (r - l) / w, h: (bt - t) / h };
+}
+async function editDialog(b) {
+  const t0 = cv(b.title), a0 = cv(b.author || '');
+  let src = null, box = null, restored; // src：新選的圖；restored：按「還原原本封面」後的封面（null 代表原書沒有封面）
+  openModal(`<div class="mbox edit" role="dialog" aria-modal="true" aria-label="編輯書籍資訊"><h3>編輯書籍資訊</h3>
+    <div class="ed-top"><div id="edPrev">${coverHTML(b)}</div><div>
+      <label class="ed-f">書名<input id="edTitle" type="text" autocomplete="off" value="${esc(t0)}"></label>
+      <label class="ed-f">作者<input id="edAuthor" type="text" autocomplete="off" placeholder="多位作者用「、」分開" value="${esc(a0)}"></label>
+      <div class="ed-btns"><button class="btn" id="edPick"><svg class="i"><use href="#i-image"/></svg>換封面</button><button class="btn" id="edRestore"${b.coverEdited ? '' : ' hidden'}>還原原本封面</button></div>
+      <input type="file" id="edFile" accept="image/*" hidden></div></div>
+    <div class="ed-crop" id="edCrop" hidden><p class="ed-hint">拖曳四個角調整範圍，拖中間可以移動。</p>
+      <div class="ed-stage" id="edStage"><div class="ed-box" id="edBox"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div>
+      <div class="ed-btns"><button class="btn" id="edAuto">自動裁白邊</button><button class="btn" id="edFull">用整張圖片</button></div></div>
+    <div class="acts"><button class="btn" data-x>取消</button><button class="btn" id="edExport">儲存並匯出 EPUB</button><button class="btn primary" id="edSave">儲存</button></div></div>`, 'edit');
+  const boxEl = $('#edBox'), stage = $('#edStage');
+  const cut = max => {
+    const x = Math.round(box.x * src.width), y = Math.round(box.y * src.height), w = Math.max(1, Math.round(box.w * src.width)), h = Math.max(1, Math.round(box.h * src.height));
+    const k = Math.min(1, max / h, max / w), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, x, y, w, h, 0, 0, c.width, c.height); return c;
+  };
+  const draw = () => {
+    boxEl.style.cssText = `left:${box.x * 100}%;top:${box.y * 100}%;width:${box.w * 100}%;height:${box.h * 100}%`;
+    const d = document.createElement('div'); d.className = 'cover'; d.appendChild(cut(480)); $('#edPrev').replaceChildren(d);
+  };
+  const pick = async f => {
+    if (!f) return;
+    try {
+      const im = await blobImage(f); if (!$('#edBox') || $('#edBox') !== boxEl) return;
+      const k = Math.min(1, 3000 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      if (src) src.remove(); src = c; restored = undefined; stage.prepend(c);
+      box = findMargins(c); $('#edCrop').hidden = false; $('#edRestore').hidden = false; draw();
+    } catch (e) { toast(e.message, 3500); }
+  };
+  $('#edPick').onclick = () => $('#edFile').click();
+  $('#edFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; pick(f); };
+  const dlg = $('.mbox.edit');
+  dlg.addEventListener('drop', e => { const f = Array.from(e.dataTransfer.files || []).find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); e.stopPropagation(); document.body.classList.remove('dragging'); pick(f); } });
+  $('#edAuto').onclick = () => { box = findMargins(src); draw(); if (box.w === 1 && box.h === 1) toast('這張圖沒有需要裁掉的白邊'); };
+  $('#edFull').onclick = () => { box = { x: 0, y: 0, w: 1, h: 1 }; draw(); };
+  $('#edRestore').onclick = async () => {
+    try {
+      let cover = null; const file = await DB.get('files', b.id);
+      if (file) { const zip = await JSZip.loadAsync(file), pkg = await parsePackage(zip), cf = zfile(zip, pkg.coverPath); if (cf) cover = new Blob([await cf.async('arraybuffer')], { type: pkg.coverType || 'image/jpeg' }); }
+      if ($('#edBox') !== boxEl) return;
+      if (src) { src.remove(); src = null; } restored = cover; $('#edCrop').hidden = true; $('#edRestore').hidden = true;
+      $('#edPrev').innerHTML = coverHTML({ ...b, cover });
+    } catch (e) { toast('還原失敗：' + e.message, 3500); }
+  };
+  let drag = null;
+  boxEl.addEventListener('pointerdown', e => { e.preventDefault(); const r = stage.getBoundingClientRect(); drag = { id: e.pointerId, h: e.target.dataset.h || '', x: e.clientX, y: e.clientY, W: r.width, H: r.height, b: { ...box } }; boxEl.setPointerCapture(e.pointerId); });
+  boxEl.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = (e.clientX - drag.x) / drag.W, dy = (e.clientY - drag.y) / drag.H, o = drag.b, m = .1, lim = (v, a, z) => Math.max(a, Math.min(z, v));
+    if (!drag.h) box = { ...o, x: lim(o.x + dx, 0, 1 - o.w), y: lim(o.y + dy, 0, 1 - o.h) };
+    else {
+      let l = o.x, r = o.x + o.w, t = o.y, bt = o.y + o.h;
+      if (drag.h.includes('w')) l = lim(l + dx, 0, r - m); else r = lim(r + dx, l + m, 1);
+      if (drag.h.includes('n')) t = lim(t + dy, 0, bt - m); else bt = lim(bt + dy, t + m, 1);
+      box = { x: l, y: t, w: r - l, h: bt - t };
+    }
+    draw();
+  });
+  const end = () => { drag = null; }; boxEl.addEventListener('pointerup', end); boxEl.addEventListener('pointercancel', end);
+  const save = async () => {
+    const title = $('#edTitle').value.trim(), author = $('#edAuthor').value.trim();
+    if (!title) { toast('書名不能空白'); $('#edTitle').focus(); return null; }
+    try {
+      const rec = await DB.get('books', b.id); if (!rec) throw new Error('書櫃裡找不到這本書');
+      if (title !== t0 || author !== a0) { rec.title = title; rec.author = author; rec.metaEdited = true; }
+      if (src) { rec.cover = await canvasBlob(cut(2400), 'image/jpeg', .92); rec.coverEdited = true; }
+      else if (restored !== undefined) { rec.cover = restored; rec.coverEdited = false; }
+      await DB.put('books', rec); closeModal(); await renderLibrary(); return rec;
+    } catch (e) { console.error(e); toast('儲存失敗：' + e.message, 4000); return null; }
+  };
+  $('#edSave').onclick = async () => { if (await save()) toast('已儲存'); };
+  $('#edExport').onclick = async () => { const rec = await save(); if (rec) exportEpub(rec); };
+}
+/* 備份用：把改過的書名、作者、封面一起帶走 */
+const blobToURL = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(b); });
+function urlToBlob(u) { const m = /^data:(image\/[\w.+-]+);base64,(.+)$/.exec(u || ''); if (!m) return null; const s = atob(m[2]), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: m[1] }); }
+async function packEdits(b) { return editedOf(b) ? { ...(b.metaEdited ? { title: b.title, author: b.author || '' } : {}), ...(b.coverEdited && b.cover ? { cover: await blobToURL(b.cover) } : {}) } : undefined; }
+function unpackEdits(rec, ed) {
+  if (!ed) return;
+  if (ed.title) { rec.title = ed.title; rec.author = ed.author || ''; rec.metaEdited = true; }
+  const c = urlToBlob(ed.cover); if (c) { rec.cover = c; rec.coverEdited = true; }
+}
+
 /* 書本「⋯」選單 */
 const cardMenu = document.createElement('div'); cardMenu.id = 'cardMenu'; cardMenu.hidden = true; document.body.appendChild(cardMenu);
 async function openCardMenu(btn, b, pos) {
@@ -882,10 +1607,16 @@ async function openCardMenu(btn, b, pos) {
   cardMenu.innerHTML = `<div class="cm-title">${esc(cv(b.title))}</div>
     <button data-m="open"><svg class="i"><use href="#i-book"/></svg>${b.lastOpened ? '繼續閱讀' : '開始閱讀'}</button>
     <button data-m="finish"><svg class="i"><use href="#i-check"/></svg>${b.finished ? '改回未讀完' : '標示為讀完'}</button>
+    <button data-m="edit"><svg class="i"><use href="#i-pen"/></svg>編輯書籍資訊（換封面）</button>
     <hr><div class="cm-sub">劃線 ${n} 段${notes ? `・筆記 ${notes} 則` : ''}</div>
     <button data-m="md"${dis}><svg class="i"><use href="#i-download"/></svg>匯出劃線（Markdown）</button>
     <button data-m="txt"${dis}><svg class="i"><use href="#i-download"/></svg>匯出劃線（純文字）</button>
     <button data-m="copy"${dis}><svg class="i"><use href="#i-copy"/></svg>複製全部劃線</button>
+    <hr>${editedOf(b) ? '<button data-m="epub0"><svg class="i"><use href="#i-download"/></svg>匯出 EPUB（含修改）</button>' : ''}
+    <button data-m="epub"><svg class="i"><use href="#i-convert"/></svg>匯出繁體版 EPUB</button>
+    <button data-m="pdf"><svg class="i"><use href="#i-download"/></svg>匯出 PDF</button>
+    <button data-m="text"><svg class="i"><use href="#i-download"/></svg>匯出 TXT（純文字，適合報讀）</button>
+    <button data-m="html"><svg class="i"><use href="#i-download"/></svg>匯出 HTML（可按標題跳章，適合報讀）</button>
     <hr><button data-m="del" class="danger"><svg class="i"><use href="#i-x"/></svg>從書櫃移除</button>`;
   cardMenu.hidden = false;
   const mw = cardMenu.offsetWidth, mh = cardMenu.offsetHeight;
@@ -899,6 +1630,12 @@ async function openCardMenu(btn, b, pos) {
     if (k === 'open') openBook(b.id);
     else if (k === 'finish') setFinished(b.id, !b.finished);
     else if (k === 'md' || k === 'txt' || k === 'copy') exportBookNotes(b, k, hs);
+    else if (k === 'epub') exportTradEpub(b);
+    else if (k === 'pdf') pdfDialog(b);
+    else if (k === 'text') exportTxt(b);
+    else if (k === 'edit') editDialog(b);
+    else if (k === 'epub0') exportEpub(b);
+    else if (k === 'html') exportHtml(b);
     else removeBook(b);
   };
 }
@@ -1008,7 +1745,7 @@ async function importFiles(files) {
         if (pkg.coverPath) { const cf = zfile(zip, pkg.coverPath); if (cf) cover = new Blob([await cf.async('arraybuffer')], { type: pkg.coverType || 'image/jpeg' }); }
         rec = { id, title: pkg.title || f.name.replace(/\.epub$/i, ''), author: pkg.author, cover, added: Date.now(), lastOpened: 0, percent: 0, loc: null };
         const pend = await DB.get('kv', 'pending:' + id);
-        if (pend) { rec.loc = pend.loc; rec.percent = pend.percent || 0; rec.lastOpened = pend.lastOpened || 0; rec.finished = pend.finished || 0; await DB.del('kv', 'pending:' + id); }
+        if (pend) { rec.loc = pend.loc; rec.percent = pend.percent || 0; rec.lastOpened = pend.lastOpened || 0; rec.finished = pend.finished || 0; unpackEdits(rec, pend.edits); await DB.del('kv', 'pending:' + id); }
         await DB.put('files', f, id); await DB.put('books', rec);
       }
       last = id; n++;
@@ -1027,7 +1764,7 @@ async function openBook(id) {
   $('#library').hidden = true; $('#reader').hidden = false; document.title = cv(rec.title) + '｜讀日子';
   content.innerHTML = ''; setLoading(true, '開啟中…');
   try {
-    const zip = await JSZip.loadAsync(file);
+    const zip = await loadBookZip(file, rec);
     const pkg = await parsePackage(zip);
     const toc = await parseToc(zip, pkg);
     const pathIndex = new Map(pkg.spine.map((s, i) => [s.path, i]));
@@ -1053,6 +1790,7 @@ async function openBook(id) {
   }
 }
 function closeBook() {
+  clearBack();
   if (R.book) { saveLocNow(); for (const u of R.book.imgCache.values()) URL.revokeObjectURL(u); }
   R.book = null; R.gen++; content.innerHTML = ''; hidePop(); closeDrawer(); closeSettings(); setBars(false);
   $('#reader').hidden = true; $('#library').hidden = false; document.title = '讀日子｜EPUB 閱讀工具';
@@ -1061,19 +1799,35 @@ function closeBook() {
 
 /* ================= 章節建構 ================= */
 const KILL = 'script,style,link,meta,title,iframe,object,embed,form,input,button,textarea,select,noscript,audio,video,base,head';
+const XML_ENT = new Set(['amp', 'lt', 'gt', 'quot', 'apos']);
+let entBox;
+function fixEntities(s) {
+  entBox = entBox || document.createElement('textarea');
+  return s.replace(/&([a-zA-Z][a-zA-Z0-9]*);/g, (m, n) => {
+    if (XML_ENT.has(n)) return m;
+    entBox.innerHTML = m; const v = entBox.value;
+    return v === m ? '&amp;' + n + ';' : '&#' + v.codePointAt(0) + ';' + (v.length > 1 && v.codePointAt(0) < 0x10000 ? v.slice(1) : '');
+  });
+}
+const VOID_TAGS = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr|image|path|circle|rect|line|polyline|polygon|ellipse|use|stop)$/i;
+function expandSelfClosing(s) { return s.replace(/<([a-zA-Z][\w:-]*)(\s[^<>]*?)?\s*\/>/g, (m, t, a) => VOID_TAGS.test(t) ? m : '<' + t + (a || '') + '></' + t + '>'); }
 async function chapterDOM(i) {
   const path = R.book.spine[i].path;
   const str = await ztext(R.book.zip, path);
   let doc = parseXML(str, 'application/xhtml+xml');
+  if (!doc && /&[a-zA-Z][a-zA-Z0-9]*;/.test(str)) doc = parseXML(fixEntities(str), 'application/xhtml+xml');
   let body = doc && (doc.body || doc.getElementsByTagNameNS(NS.xhtml, 'body')[0]);
-  if (!body || body.namespaceURI !== NS.xhtml) { doc = new DOMParser().parseFromString(str, 'text/html'); body = doc.body; }
+  if (!body || body.namespaceURI !== NS.xhtml) { doc = new DOMParser().parseFromString(expandSelfClosing(str), 'text/html'); body = doc.body; }
   const box = document.createElement('div');
   if (!body) return box;
   for (const ch of Array.from(body.childNodes)) box.appendChild(document.importNode(ch, true));
   box.querySelectorAll(KILL).forEach(e => e.remove());
   for (const el of box.querySelectorAll('*')) {
     for (const a of Array.from(el.attributes)) { const n = a.name.toLowerCase(); if (n.startsWith('on') || n === 'style' || n === 'srcset') el.removeAttribute(a.name); }
+    // 書檔標成簡體或日文時，瀏覽器會把直排標點擠到右上角；一律改用台灣規則（標點置中）
+    el.removeAttribute('lang'); el.removeAttributeNS('http://www.w3.org/XML/1998/namespace', 'lang');
     if (el.id) el.id = 'b-' + el.id;
+    if (el.hasAttribute('class')) { const c = el.getAttribute('class').trim(); if (c) el.setAttribute('class', c.split(/\s+/).map(x => 'bk-' + x).join(' ')); else el.removeAttribute('class'); }
     const tag = el.localName;
     if (tag === 'aside' && /footnote|endnote|rearnote/.test(attrType(el))) el.dataset.fn = '1';
     if (tag === 'a') {
@@ -1168,7 +1922,7 @@ function geometry() {
   content.classList.toggle('v', R.vert);
   const m = Math.round(Math.min(S.margin, W * 0.18));
   if (!R.vert) {
-    const n = S.spread === 'dual' || (S.spread === 'auto' && W >= 900 && W > H * 1.15) ? 2 : 1;
+    const n = S.spread === 'dual' || (S.spread === 'auto' && ((W >= 900 && W > H * 1.15) || (W >= 640 && W > H * 1.5))) ? 2 : 1;
     const gap = 2 * m, colW = (W - 2 * m - (n - 1) * gap) / n;
     Object.assign(cs, { left: m + 'px', top: '0px', width: (W - 2 * m) + 'px', height: H + 'px', columnWidth: colW + 'px', columnGap: gap + 'px', columnCount: n });
     cs.setProperty('--imgw', colW + 'px'); cs.setProperty('--imgh', Math.floor(H * 0.97) + 'px');
@@ -1186,7 +1940,10 @@ async function layout() {
   await frame();
   R.total = 1e9; // 暫時不限制，量測最後位置
   const end = $('#endmark', content);
-  R.total = (end ? pageOfEl(end) : 0) + 1;
+  let last = end ? pageOfEl(end) : 0;
+  for (let k = R.ti.len - 1, lim = 0; k >= 0 && lim < 200; k--, lim++) { const r = charRect(k); if (r && (r.width || r.height)) { last = Math.max(last, pageOfRect(r)); break; } }
+  const media = content.querySelectorAll('img,svg,table,pre'); if (media.length) { const el = media[media.length - 1]; const rs = el.getClientRects(); if (rs.length) last = Math.max(last, pageOfRect(rs[rs.length - 1])); }
+  R.total = last + 1;
 }
 async function renderChapter(i, target = {}) {
   const gen = ++R.gen;
@@ -1213,7 +1970,7 @@ async function renderChapter(i, target = {}) {
 }
 function goPage(p, o = {}) {
   p = Math.max(0, Math.min(R.total - 1, p));
-  const animate = S.anim && !o.noAnim && R.page !== p;
+  const animate = S.flip === 'slide' && !o.noAnim && R.page !== p;
   content.classList.toggle('anim', animate);
   R.page = p;
   content.style.transform = R.vert ? `translateY(${-p * R.H}px)` : `translateX(${-p * R.W}px)`;
@@ -1221,16 +1978,303 @@ function goPage(p, o = {}) {
   updatePageUI(); saveLoc();
 }
 function next() {
-  if (!R.book) return; hidePop();
-  if (R.page < R.total - 1) goPage(R.page + 1);
-  else if (R.spine < R.book.spine.length - 1) return renderChapter(R.spine + 1, { offset: 0 });
-  else promptFinish();
+  if (!R.book || drag) return; hidePop();
+  const atEnd = R.page >= R.total - 1;
+  if (atEnd && R.spine >= R.book.spine.length - 1) { promptFinish(); return; }
+  const change = () => atEnd ? renderChapter(R.spine + 1, { offset: 0 }) : goPage(R.page + 1, { noAnim: bookOn() });
+  return bookOn() ? bookTurn(1, change) : change();
 }
 function prev() {
-  if (!R.book) return; hidePop();
-  if (R.page > 0) goPage(R.page - 1);
-  else if (R.spine > 0) return renderChapter(R.spine - 1, { end: true });
-  else toast('已經是第一頁了');
+  if (!R.book || drag) return; hidePop();
+  const atStart = R.page <= 0;
+  if (atStart && R.spine <= 0) { toast('已經是第一頁了'); return; }
+  const change = () => atStart ? renderChapter(R.spine - 1, { end: true }) : goPage(R.page - 1, { noAnim: bookOn() });
+  return bookOn() ? bookTurn(-1, change) : change();
+}
+
+/* ================= 翻書效果：紙張捲頁 =================
+   想像紙張沿一條「捲軸線」往上捲成半徑 R 的圓筒：線的一側還平放著；捲起來的部分從上方看，
+   是一段圓筒（看到的是紙背，有光影），再過去是翻到背面、平貼在上方的紙（看得到透過來的反字）。
+   C：開始翻的頁緣點；P：頁角被拉到的位置。n 由 P 指向 C，d 是點到捲軸線沿 n 的距離。 */
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const isSpread = () => String(content.style.columnCount) === '2';
+const bookOn = () => !reduceMotion.matches && S.flip === 'book';
+const bendOn = () => isSpread();   // 雙頁（橫放、平板、電腦）：整張紙繞書脊立體翻；單頁直式：捲頁角
+let flip = null, drag = null;
+function snapPage() { // 只複製目前這一頁的內容（整章複製在長章節會卡）
+  const c = content.cloneNode(true); c.classList.remove('anim');
+  c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  try {
+    if (!R.ti || !R.ti.nodes.length || content.querySelector('img,svg,image,video,table')) return c;
+    const s = firstOffsetOfPage(R.page), e = R.page < R.total - 1 ? firstOffsetOfPage(R.page + 1) : R.ti.len;
+    if (!(e > s)) return c;
+    const cn = [], w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) if (n.data.length) cn.push(n);
+    if (cn.length !== R.ti.nodes.length) return c;
+    const ls = locate(s), r = document.createRange();
+    const BLK = 'p,div,li,blockquote,h1,h2,h3,h4,h5,h6,pre,dd,dt,figcaption,section,article';
+    if (e < R.ti.len) {
+      const le = locate(e), endBlk = cn[le.idx].parentElement.closest(BLK);
+      if (endBlk && endBlk !== c && c.contains(endBlk)) { // 這頁最後一行其實還沒到段尾：保持左右對齊
+        const post = document.createRange(); post.setStart(cn[le.idx], le.off); post.setEnd(endBlk, endBlk.childNodes.length);
+        const lb = R.ti.nodes[le.idx].parentElement.closest(BLK);
+        if (post.toString().trim() && lb && getComputedStyle(lb).textAlign === 'justify') endBlk.style.textAlignLast = 'justify';
+      }
+      r.setStart(cn[le.idx], le.off); r.setEnd(c, c.childNodes.length); r.deleteContents();
+    }
+    const first = cn[ls.idx];
+    let blk = first.parentElement.closest(BLK);
+    if (!blk || !c.contains(blk) || blk === c) blk = null;
+    const pre = document.createRange(); pre.setStart(blk || c, 0); pre.setEnd(first, ls.off);
+    const partial = pre.toString().length > 0;
+    r.setStart(c, 0); r.setEnd(first, ls.off); r.deleteContents();
+    for (let el = first.parentElement; el && el !== c; el = el.parentElement) { el.style.marginBlockStart = '0'; el.style.paddingBlockStart = '0'; el.style.breakBefore = 'auto'; }
+    if (partial && blk) blk.style.textIndent = '0';
+    c.style.transform = 'none';
+  } catch (err) { const f = content.cloneNode(true); f.classList.remove('anim'); f.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); return f; }
+  return c;
+}
+function clipPts(pts, M, n, keepNeg) { // 多邊形沿直線切開，留下其中一側（Sutherland–Hodgman）
+  const side = p => ((p[0] - M[0]) * n[0] + (p[1] - M[1]) * n[1]) * (keepNeg ? -1 : 1), out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const A = pts[i], B = pts[(i + 1) % pts.length], sa = side(A), sb = side(B);
+    if (sa >= 0) out.push(A);
+    if ((sa >= 0) !== (sb >= 0)) { const t = sa / (sa - sb); out.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]); }
+  }
+  return out;
+}
+const poly = pts => pts.length > 2 ? 'polygon(' + pts.map(p => p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px').join(',') + ')' : 'polygon(0 0,0 0,0 0)';
+function makeFlip(dir) {
+  const el = document.createElement('div'); el.className = 'flipper';
+  el.innerHTML = '<div class="under" hidden></div><div class="cast"><i></i></div><div class="top"></div><div class="flapw"><div class="flap"><div class="bk"></div><b></b></div></div><div class="tube"><b></b></div>';
+  pagesEl.appendChild(el);
+  const q = s => el.querySelector(s);
+  const top = q('.top'), flapw = q('.flapw'), flap = q('.flap'), bk = q('.bk'), fshade = q('.flap b'), cast = q('.cast'), cshade = q('.cast i'), tube = q('.tube'), tshade = q('.tube b');
+  const W = pagesEl.clientWidth, H = pagesEl.clientHeight, rtl = R.vert, rect = [[0, 0], [W, 0], [W, H], [0, H]];
+  const C = [rtl ? 0 : W, H * 0.62], END = [C[0] + (rtl ? 2 : -2) * W, C[1]];
+  const RMAX = Math.max(26, Math.min(64, W * 0.11));
+  const f = {
+    el, under: q('.under'), C, END, P: C.slice(), raf: 0, W, H, cy: C[1],
+    put(node) { top.appendChild(node); const b = node.cloneNode(true); bk.appendChild(b); },
+    setP(px, py) {
+      px = Math.max(Math.min(C[0], END[0]), Math.min(Math.max(C[0], END[0]), px));
+      const geo = (x, y) => {
+        const dx = C[0] - x, dy = f.cy - y, L = Math.hypot(dx, dy);
+        if (L < 0.5) return { L };
+        const n = [dx / L, dy / L], Rr = Math.max(0, Math.min(L / Math.PI, RMAX * Math.min(1, (2 * W - L) / (0.7 * W))));
+        const D = (L + Math.PI * Rr) / 2;
+        return { L, n, Rr, D, A: [C[0] - n[0] * D, f.cy - n[1] * D] };
+      };
+      // 紙是釘在書脊上的：書脊（左緣，直排是右緣）的上下兩端必須留在平放的那一側，不然整張紙會像散頁一樣飛出去
+      const SX = rtl ? W : 0, bad = g => g.n && [0, H].some(y => (SX - g.A[0]) * g.n[0] + (y - g.A[1]) * g.n[1] > 0.5);
+      let g = geo(px, py);
+      if (bad(g)) {
+        let lo = 0, hi = 1;
+        for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (bad(geo(px, f.cy + (py - f.cy) * m))) hi = m; else lo = m; }
+        py = f.cy + (py - f.cy) * lo; g = geo(px, py);
+      }
+      f.P = [px, py];
+      const L = g.L;
+      if (L < 0.5) { top.style.clipPath = 'none'; flapw.style.display = tube.style.display = cast.style.display = 'none'; return; }
+      flapw.style.display = tube.style.display = cast.style.display = '';
+      const { n, Rr, D, A } = g, at = k => [A[0] + n[0] * k, A[1] + n[1] * k]; // Rr：圓筒半徑（剛掀起與快翻完時變小）；D：頁角離捲軸線的距離
+      top.style.clipPath = poly(clipPts(rect, A, n, true));               // 還平放的部分
+      cast.style.clipPath = poly(clipPts(rect, A, n, false));
+      flap.style.clipPath = poly(clipPts(rect, at(Math.PI * Rr), n, false)); // 翻到背面的部分（原位置座標）
+      const Mf = at(Math.PI * Rr / 2), u = [-n[1], n[0]], a = 2 * u[0] * u[0] - 1, b = 2 * u[0] * u[1], d = 2 * u[1] * u[1] - 1;
+      flap.style.transform = `matrix(${a},${b},${b},${d},${Mf[0] - (a * Mf[0] + b * Mf[1])},${Mf[1] - (b * Mf[0] + d * Mf[1])})`;
+      // 圓筒：原本 d∈[πR/2, πR] 的紙，從上方看落在捲軸線外 0~R 的帶狀區
+      const band = clipPts(clipPts(rect, at(Math.PI * Rr / 2), n, false), at(Math.PI * Rr), n, true).map(p => {
+        const dd = (p[0] - A[0]) * n[0] + (p[1] - A[1]) * n[1], x = Rr * Math.sin(Math.min(Math.PI, Math.max(0, dd / Math.max(Rr, 1e-3))));
+        return [p[0] + n[0] * (x - dd), p[1] + n[1] * (x - dd)];
+      });
+      tube.style.clipPath = poly(band);
+      const ang = Math.atan2(n[1], n[0]) * 180 / Math.PI, strip = `translate(${A[0]}px,${A[1]}px) rotate(${ang}deg)`;
+      tshade.style.transform = strip; tshade.style.width = (Rr + 1) + 'px';
+      fshade.style.transform = `translate(${Mf[0]}px,${Mf[1]}px) rotate(${ang}deg)`; fshade.style.width = Math.max(1, D - Math.PI * Rr) + 'px';
+      // 投在下一頁上的影子：捲得越高越寬越淡
+      cshade.style.transform = `translate(${A[0] + n[0] * Rr * 0.85}px,${A[1] + n[1] * Rr * 0.85}px) rotate(${ang}deg)`;
+      cshade.style.width = (18 + Rr * 1.4) + 'px';
+      cshade.style.opacity = Math.min(1, L / (W * 0.15)) * (0.55 + 0.45 * Math.min(1, Rr / RMAX));
+    },
+    setT(t) { // 0 = 平放，1 = 完全翻過去；路徑稍微往上拱，像手把紙往上帶
+      t = Math.max(0, Math.min(1, t));
+      f.setP(C[0] + (END[0] - C[0]) * t, f.cy - Math.sin(Math.PI * t) * H * 0.2);
+    },
+    t() { return Math.abs(f.P[0] - C[0]) / (2 * W); },
+    to(tTarget, ms, ease) {
+      cancelAnimationFrame(f.raf);
+      const P0 = f.P.slice(), P1 = [C[0] + (END[0] - C[0]) * tTarget, f.cy];
+      const d = Math.max(180, ms * Math.abs(tTarget - f.t()));
+      return new Promise(res => {
+        const t0 = performance.now();
+        const step = now => {
+          const k = Math.min(1, (now - t0) / d), e = ease === 'inout' ? (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 3);
+          const lift = ease === 'inout' ? Math.sin(Math.PI * k) * H * 0.2 : 0;
+          f.setP(P0[0] + (P1[0] - P0[0]) * e, P0[1] + (P1[1] - P0[1]) * e - lift);
+          if (k < 1) f.raf = requestAnimationFrame(step); else res();
+        };
+        f.raf = requestAnimationFrame(step);
+      });
+    },
+    remove() { cancelAnimationFrame(f.raf); el.remove(); if (flip === f) flip = null; },
+  };
+  return f;
+}
+/* ================= 立體翻頁：整張紙繞著書脊立起來、彎成弧形翻過去（像 Apple Books 的翻頁） =================
+   紙沿寬度切成很多直條，每一條用 3D 轉到弧線上對應的位置，再加上透視、明暗與落在下一頁的影子。
+   φ(s)：紙上離書脊 s 的那一點的傾斜角。外緣比靠書脊的地方轉得快，所以紙會彎成弧形、外緣先翻過去。 */
+function makeBend(dir, A, B) {
+  const W = pagesEl.clientWidth, H = pagesEl.clientHeight, rtl = R.vert, spread = isSpread(), sg = rtl ? -1 : 1;
+  const spX = spread ? W / 2 : (rtl ? W : 0), PW = spread ? W / 2 : W;
+  const N = Math.max(12, Math.min(20, Math.round(PW / 34))), bw = PW / N;
+  const el = document.createElement('div'); el.className = 'flipper bend';
+  el.style.perspective = Math.round(PW * 4 + 900) + 'px';
+  pagesEl.appendChild(el);
+  const layer = (node, clip) => { const d = document.createElement('div'); d.className = 'stat'; if (clip) d.style.clipPath = clip; d.appendChild(node); el.appendChild(d); return d; };
+  const right = rtl ? `inset(0 0 0 0)` : (spread ? `inset(0 0 0 ${spX}px)` : 'inset(0 0 0 0)'), left = `inset(0 ${W - spX}px 0 0)`;
+  // 靜止不動的部分：往後翻時，現在這頁先留在原地，等前一頁翻回來蓋住；雙頁時另一側的那頁也先留著
+  if (dir < 0) layer(B.cloneNode(true), right);
+  else if (spread) layer(A.cloneNode(true), left);
+  const shade = document.createElement('div'); shade.className = 'bshadow'; el.appendChild(shade);
+  const strips = [];
+  for (let i = 0; i < N; i++) {
+    const s0 = i * bw, s1 = s0 + bw;
+    const fStart = rtl ? spX - s1 : spX + s0;             // 正面這一條在螢幕上的位置
+    const F = document.createElement('div'); F.className = 'bs f'; F.style.width = (bw + 0.8) + 'px';
+    const fw = document.createElement('div'); fw.className = 'bw'; fw.style.width = W + 'px'; fw.style.transform = `translateX(${-fStart}px)`; fw.appendChild(A.cloneNode(true)); F.appendChild(fw);
+    const fsh = document.createElement('i'), fsh2 = document.createElement('i'); fsh2.className = 'r'; F.append(fsh, fsh2);
+    const Bk = document.createElement('div'); Bk.className = spread ? 'bs k sp' : 'bs k'; Bk.style.width = (bw + 0.8) + 'px';
+    const kw = document.createElement('div'); kw.className = 'bw'; kw.style.width = W + 'px';
+    if (spread) { kw.style.transform = `translateX(${-(rtl ? spX + s0 : spX - s1)}px)`; kw.appendChild(B.cloneNode(true)); }
+    else { kw.classList.add('ghost'); kw.style.transform = `translateX(${bw}px) scaleX(-1) translateX(${-fStart}px)`; kw.appendChild(A.cloneNode(true)); }
+    Bk.appendChild(kw); const ksh = document.createElement('i'), ksh2 = document.createElement('i'); ksh2.className = 'r'; Bk.append(ksh, ksh2);
+    el.appendChild(F); el.appendChild(Bk);
+    strips.push({ s0, s1, F, Bk, fsh, fsh2, ksh, ksh2 });
+  }
+  const f = {
+    el, W, H, PW, spX, rtl, tv: dir > 0 ? 0 : 1, raf: 0, bend: true,
+    // 紙的彎法：一段平滑的「S 形」從書脊往外推進——靠書脊那側還平貼、中段彎成弧、外緣先翻到另一邊，
+    // 所以整張紙是軟軟地拱起來，而不是一片硬板立起來。BEND 越小，弧形越寬越軟。
+    phi(t, k) { const BEND = 0.85, u = Math.max(0, Math.min(1, t * (1 + BEND) - BEND * (1 - k))); return Math.PI * u * u * (3 - 2 * u); },
+    pts(t) { // 沿紙面累加出每個切點的位置 [X, Z]
+      const out = [[0, 0]]; let x = 0, z = 0;
+      for (let i = 0; i < N; i++) { const a = f.phi(t, (i + 0.5) / N); x += Math.cos(a) * bw; z += Math.sin(a) * bw; out.push([x, z]); }
+      return out;
+    },
+    edge(t) { return spX + sg * f.pts(t)[N][0]; },        // 外緣在螢幕上的位置（不計透視）
+    setT(t) {
+      t = Math.max(0, Math.min(1, t)); f.tv = t;
+      const P = f.pts(t), phi = sv => f.phi(t, sv / PW);
+      const fr = a => Math.min(0.55, 0.5 * Math.pow(Math.max(0, 1 - Math.cos(a)), 1.15)).toFixed(3);   // 正面越立起來越暗
+      const bk = a => Math.min(0.5, 0.42 * Math.max(0, 1 + Math.cos(a))).toFixed(3);                     // 紙背剛翻過來時最暗
+      let maxX = 0;
+      strips.forEach((st, i) => {
+        const [X0, Z0] = P[i], [X1, Z1] = P[i + 1]; maxX = Math.max(maxX, X1);
+        let ox, oz, ax = (X1 - X0) / bw, az;
+        if (!rtl) { ox = spX + X0; oz = Z0; az = (Z1 - Z0) / bw; } else { ox = spX - X1; oz = Z1; az = (Z0 - Z1) / bw; }
+        const L = Math.hypot(ax, az) || 1, nx = ax / L, nz = az / L;
+        st.F.style.transform = `matrix3d(${ax},0,${az},0,0,1,0,0,${-nz},0,${nx},0,${ox},0,${oz},1)`;
+        st.Bk.style.transform = `matrix3d(${-ax},0,${-az},0,0,1,0,0,${nz},0,${-nx},0,${ox + ax * bw},0,${oz + az * bw},1)`;
+        const pa = phi(rtl ? st.s1 : st.s0), pb = phi(rtl ? st.s0 : st.s1);    // 這一條左右兩端的角度
+        st.fsh.style.opacity = fr(pa); st.fsh2.style.opacity = fr(pb);   // 左右兩層漸層只改透明度：不用重畫整條文字，電腦上比較順
+        st.ksh.style.opacity = bk(pb); st.ksh2.style.opacity = bk(pa);
+      });
+      const a = (0.2 * Math.sin(Math.PI * t)).toFixed(3), w = Math.max(40, Math.min(PW, maxX + PW * 0.25));
+      const onOut = (t < 0.5) !== rtl;   // 紙還沒過書脊前，影子落在原本那一側的下一頁上；過了書脊就落在另一側
+      shade.style.opacity = a; shade.style.transform = `translateX(${spX}px) scaleX(${((onOut ? 1 : -1) * w / 100).toFixed(3)})`;
+    },
+    t() { return f.tv; },
+    tAtEdge(x) { let lo = 0, hi = 1; const dec = sg > 0; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2, e = f.edge(m); if ((e > x) === dec) lo = m; else hi = m; } return (lo + hi) / 2; },
+    to(tT, ms, ease) {
+      cancelAnimationFrame(f.raf);
+      const t0v = f.tv, d = Math.max(200, ms * Math.abs(tT - t0v) * (ease === 'inout' ? 1 : 1.25));
+      return new Promise(res => {
+        const t0 = performance.now();
+        const step = now => {
+          const k = Math.min(1, (now - t0) / d), e = ease === 'inout' ? (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 3);
+          f.setT(t0v + (tT - t0v) * e);
+          if (k < 1) f.raf = requestAnimationFrame(step); else res();
+        };
+        f.raf = requestAnimationFrame(step);
+      });
+    },
+    remove() { cancelAnimationFrame(f.raf); el.remove(); if (flip === f) flip = null; },
+  };
+  f.setT(f.tv);
+  return f;
+}
+function coverWith(node) { const c = document.createElement('div'); c.className = 'flipper'; const d = document.createElement('div'); d.className = 'stat'; d.appendChild(node); c.appendChild(d); pagesEl.appendChild(c); return c; }
+async function bendPrep(dir, change) { // 先拍下翻頁前後兩頁，再組出翻頁的紙
+  const before = snapPage(), cover = coverWith(before.cloneNode(true));
+  try { await change(); } catch (e) { cover.remove(); throw e; }
+  const after = snapPage();
+  const f = dir > 0 ? makeBend(1, before, after) : makeBend(-1, after, before);
+  cover.remove();
+  return f;
+}
+async function bookTurn(dir, change) {
+  if (flip) flip.remove();
+  if (bendOn()) {
+    const f = flip = await bendPrep(dir, change);
+    if (flip !== f) return;
+    await f.to(dir > 0 ? 1 : 0, 820, 'inout');
+    f.remove(); return;
+  }
+  const f = flip = makeFlip(dir);
+  f.cy = f.H;                                                                // 點一下翻頁：像用手指捏住右下角翻
+  if (dir > 0) { f.put(snapPage()); f.setT(0); await change(); }            // 下一頁：目前這頁被翻走，底下是新頁
+  else { f.under.hidden = false; f.under.appendChild(snapPage()); f.setT(1); await change(); f.put(snapPage()); f.setT(1); } // 上一頁：前一頁從旁邊翻回來
+  if (flip !== f) return;
+  await f.to(dir > 0 ? 1 : 0, 760, 'inout');
+  f.remove();
+}
+function startDrag(dir, x0, y0) {
+  if (flip) flip.remove();
+  hidePop();
+  if (bendOn()) {
+    const old = R.page, before = snapPage();
+    goPage(old + dir, { noAnim: true });
+    const after = snapPage();
+    const f = flip = dir > 0 ? makeBend(1, before, after) : makeBend(-1, after, before);
+    const ox = pagesEl.getBoundingClientRect().left;
+    drag = { f, dir, old, x0, y0, p: 0, v: 0, lastX: x0, lastT: performance.now(), bend: true, e0: f.edge(dir > 0 ? 0 : 1) + ox };
+    return;
+  }
+  const f = flip = makeFlip(dir), old = R.page;
+  const ry = y0 - pagesEl.getBoundingClientRect().top;
+  // 往後翻：像從書脊那側捏住前一頁的下角（或上角）拉回來，頁角會先帶出來，不是整片直直推過來
+  f.cy = dir > 0 ? Math.max(f.H * 0.15, Math.min(f.H * 0.9, ry)) : (ry > f.H * 0.4 ? f.H : 0);
+  if (dir > 0) { f.put(snapPage()); goPage(old + 1, { noAnim: true }); f.setT(0); }
+  else { f.under.hidden = false; f.under.appendChild(snapPage()); goPage(old - 1, { noAnim: true }); f.put(snapPage()); f.setT(1); }
+  drag = { f, dir, old, x0, y0, p: 0, v: 0, lastX: x0, lastT: performance.now() };
+}
+function moveDrag(x, y) {
+  const d = drag, f = d.f, s = R.vert ? 1 : -1;          // s：往「下一頁」方向手指移動的正負號
+  const now = performance.now(); d.v = (x - d.lastX) / Math.max(1, now - d.lastT); d.lastX = x; d.lastT = now;
+  const moved = (x - d.x0) * s;
+  if (d.bend) {   // 紙的外緣跟著手指；單頁往回翻時外緣在畫面外，用兩倍距離把它拉回來
+    const ox = pagesEl.getBoundingClientRect().left, k = d.dir < 0 && !isSpread() ? 2 : 1;
+    const t = f.tAtEdge(d.e0 - ox + (x - d.x0) * k);
+    const tt = d.dir > 0 ? Math.max(0, t) : Math.min(1, t);
+    f.setT(tt); d.p = d.dir > 0 ? tt : 1 - tt; return;
+  }
+  const py = f.cy + Math.max(-f.H * 0.25, Math.min(f.H * 0.25, (y - d.y0) * 0.6));
+  if (d.dir > 0) { const m = Math.max(0, moved); f.setP(f.C[0] + s * m, py); d.p = m / f.W; }   // 頁角跟著手指
+  else {                                                                                       // 摺線跟著手指，頁角稍微往內拱
+    const m = Math.min(f.W, Math.max(0, -moved)), t = 1 - m / f.W, up = f.cy > f.H / 2 ? -1 : 1;
+    f.setP(f.END[0] - s * 2 * m, py + up * Math.sin(Math.PI * t) * f.H * 0.18); d.p = m / f.W;
+  }
+}
+function endDrag(commit) {
+  const d = drag; drag = null; lastSwipe = Date.now();
+  const flick = Math.abs(d.v) > 0.5 && Math.sign(d.v) === (R.vert ? 1 : -1) * d.dir;
+  const go = commit || flick;
+  (async () => {
+    if (go) await d.f.to(d.dir > 0 ? 1 : 0, 520);
+    else { await d.f.to(d.dir > 0 ? 0 : 1, 420); goPage(d.old, { noAnim: true }); }
+    d.f.remove();
+  })();
 }
 async function relayout() {
   if (!R.book || !R.ti) return;
@@ -1243,6 +2287,32 @@ async function goTo(spine, target) {
   }
   await renderChapter(spine, target);
 }
+/* ================= 跳去別處看，再一鍵回到原本讀的地方 =================
+   從目錄、書籤、劃線、搜尋、註釋、進度條、上下章跳走時，先記住原本讀到哪；畫面下方會出現「回到剛才讀的地方」。
+   連續跳好幾次也只記第一次的位置（那才是真正讀到的地方）。 */
+let backPos = null;
+function markJump() {
+  if (!R.book || !R.ti || backPos) return;
+  backPos = { spine: R.spine, offset: R.offset, label: R.curToc ? cv(R.curToc.label) : chapterTitleOf(R.spine), pct: globalFrac() };
+}
+async function jump(spine, target) { markJump(); await goTo(spine, target); showBack(); }
+function showBack() {
+  const el = $('#backJump'); if (!el) return;
+  if (!backPos || !R.book) { el.hidden = true; return; }
+  if (backPos.spine === R.spine && pageOfOffset(backPos.offset) === R.page) { backPos = null; el.hidden = true; return; }  // 已經回到原處
+  $('#backJumpTxt').textContent = `回到剛才讀的地方｜${backPos.label}　${(backPos.pct * 100).toFixed(0)}%`;
+  el.hidden = false; el.classList.remove('out');
+  // 8 秒後自己淡出；之後只要點畫面叫出工具列，它會再出現，直到回去或開別本書為止
+  clearTimeout(bjTimer); if (!barsOn()) bjTimer = setTimeout(fadeBack, 8000);
+}
+let bjTimer = 0;
+function fadeBack() { const el = $('#backJump'); if (!el || el.hidden) return; el.classList.add('out'); bjTimer = setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 350); }
+function clearBack() { backPos = null; clearTimeout(bjTimer); const el = $('#backJump'); if (el) { el.hidden = true; el.classList.remove('out'); } }
+document.addEventListener('click', async e => {
+  if (e.target.closest('#backJumpX')) { clearBack(); return; }
+  if (!e.target.closest('#backJump')) return;
+  const p = backPos; clearBack(); if (p) { await goTo(p.spine, { offset: p.offset }); setBars(false); }
+});
 
 /* ================= 進度與介面更新 ================= */
 function globalFrac() {
@@ -1451,9 +2521,9 @@ function renderToc() {
 $('#tocList').addEventListener('click', e => {
   const li = e.target.closest('li'); if (!li) return;
   closeDrawer();
-  if (li.dataset.sp != null) { goTo(+li.dataset.sp, { offset: 0 }); return; }
+  if (li.dataset.sp != null) { jump(+li.dataset.sp, { offset: 0 }); return; }
   const t = R.book.toc[+li.dataset.i]; if (t.idx < 0) { toast('找不到這個章節'); return; }
-  goTo(t.idx, t.frag ? { frag: t.frag } : { offset: 0 });
+  jump(t.idx, t.frag ? { frag: t.frag } : { offset: 0 });
 });
 function renderBM() {
   const list = R.annos.bookmarks.slice().sort((a, b) => a.spine - b.spine || a.offset - b.offset);
@@ -1465,7 +2535,7 @@ $('#bmList').addEventListener('click', e => {
   const del = e.target.closest('[data-del]');
   if (del) { R.annos.bookmarks = R.annos.bookmarks.filter(b => b.id !== del.dataset.del); saveAnnos(); renderBM(); updatePageUI(); return; }
   const li = e.target.closest('li[data-id]'); if (!li) return;
-  const b = R.annos.bookmarks.find(x => x.id === li.dataset.id); closeDrawer(); goTo(b.spine, { offset: b.offset });
+  const b = R.annos.bookmarks.find(x => x.id === li.dataset.id); closeDrawer(); jump(b.spine, { offset: b.offset });
 });
 function renderHL() {
   const hs = R.annos.highlights.slice().sort((a, b) => a.spine - b.spine || a.start - b.start);
@@ -1485,7 +2555,7 @@ $('#hlList').addEventListener('click', e => {
   const del = e.target.closest('[data-del]'); if (del) { const h = find(del.dataset.del); if (confirm('刪除這段劃線？')) { if (h.spine === R.spine) deleteHL(h); else { R.annos.highlights = R.annos.highlights.filter(x => x !== h); saveAnnos(); } renderHL(); } return; }
   const nt = e.target.closest('[data-note]'); if (nt) { editNote(find(nt.dataset.note)); return; }
   const li = e.target.closest('li[data-id]'); if (!li) return;
-  const h = find(li.dataset.id); closeDrawer(); goTo(h.spine, { offset: h.start });
+  const h = find(li.dataset.id); closeDrawer(); jump(h.spine, { offset: h.start });
 });
 /* 匯出劃線：閱讀中或書櫃（不必開書）都共用 */
 function notesText(rec, hs, mode) {
@@ -1547,11 +2617,11 @@ $('#searchList').addEventListener('click', e => {
   const li = e.target.closest('li[data-k]'); if (!li) return;
   const h = searchHits[+li.dataset.k];
   if (innerWidth < 700) closeDrawer();
-  goTo(h.spine, { offset: h.offset, flash: [h.offset, h.offset + h.len] });
+  jump(h.spine, { offset: h.offset, flash: [h.offset, h.offset + h.len] });
 });
 
 /* ================= 工具列與設定面板 ================= */
-function setBars(on) { $('#reader').classList.toggle('bars', on); }
+function setBars(on) { $('#reader').classList.toggle('bars', on); if (typeof backPos !== 'undefined' && backPos) { if (on) { clearTimeout(bjTimer); const el = $('#backJump'); el.classList.remove('out'); el.hidden = false; } else fadeBack(); } }
 function openSettings() { setBars(false); closeDrawer(); syncSettingsUI(); $('#settings').classList.add('on'); $('#scrim').classList.add('on'); }
 function closeSettings() { $('#settings').classList.remove('on'); if (!$('#drawer').classList.contains('on')) $('#scrim').classList.remove('on'); }
 function fmtVal(k, v) { return k === 'fontSize' ? v + 'px' : k === 'margin' ? v + 'px' : k === 'letterSpacing' ? (+v).toFixed(2) : k === 'paraSpacing' ? (+v).toFixed(1) : (+v).toFixed(2); }
@@ -1561,17 +2631,26 @@ function syncSettingsUI() {
   $$('[data-tog]').forEach(t => t.classList.toggle('on', !!S[t.dataset.tog]));
   $$('[data-seg]').forEach(g => $$('button', g).forEach(b => b.classList.toggle('on', S[g.dataset.seg] === b.dataset.v)));
   $$('#themeSw button').forEach(b => b.classList.toggle('on', S.theme === b.dataset.v));
-  $('#fontChips').innerHTML = FONTS.concat(userFonts).map(f => `<button data-f="${f.id}" class="${S.font === f.id ? 'on' : ''}" style="font-family:${esc(f.css)}"><big>閱讀</big><small>${esc(f.name)}${f.user ? ' ✕' : ''}</small></button>`).join('');
+  const chip = f => `<button data-f="${f.id}" class="${S.font === f.id ? 'on' : ''}" style="font-family:${esc(f.css)}"><big>閱讀</big><small>${esc(f.name)}${f.user ? ' ✕' : ''}</small></button>`;
+  const dl = f => dlReady.has(f.id) ? chip(f)
+    : `<button data-dl="${f.id}" class="dl${dlBusy[f.id] != null ? ' busy' : ''}" title="開源字型，點一下下載（${f.size}），之後離線也能用"><big>${dlBusy[f.id] != null ? (dlBusy[f.id] ? dlBusy[f.id] + '%' : '…') : '<svg class="i"><use href="#i-download"/></svg>'}</big><small>${esc(f.name)}</small><em>${dlBusy[f.id] != null ? '下載中' : f.size}</em></button>`;
+  $('#fontChips').innerHTML = FONTS.map(chip).join('') + DLFONTS.map(dl).join('') + userFonts.map(chip).join('');
 }
 $$('[data-set]').forEach(inp => {
   inp.addEventListener('input', () => { const k = inp.dataset.set; S[k] = +inp.value; $(`[data-val="${k}"]`).textContent = fmtVal(k, S[k]); applyLook(); saveSettings(); liveRelayout(); });
 });
+$('#btnHtml').onclick = () => { if (!R.book) { toast('請先打開一本書，或在書櫃點書本的「⋯」選單匯出', 3200); return; } closeSettings(); exportHtml(R.book.rec); };
+$('#btnTxt').onclick = () => { if (!R.book) { toast('請先打開一本書，或在書櫃點書本的「⋯」選單匯出', 3200); return; } closeSettings(); exportTxt(R.book.rec); };
+$('#btnPdf').onclick = () => { if (!R.book) { toast('請先打開一本書，或在書櫃點書本的「⋯」選單匯出', 3200); return; } closeSettings(); pdfDialog(R.book.rec); };
+$('#btnLibSettings').addEventListener('click', () => { $('#pdfRow').hidden = true; }, true);
+$('#btnSettings').addEventListener('click', () => { $('#pdfRow').hidden = false; }, true);
 const liveRelayout = debounce(() => relayout(), 160);
 $$('[data-tog]').forEach(t => t.addEventListener('click', () => setSetting(t.dataset.tog, !S[t.dataset.tog])));
 $$('[data-seg]').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSetting(g.dataset.seg, b.dataset.v); }));
 $('#themeSw').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSetting('theme', b.dataset.v); });
 $('#fontChips').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.dl) { downloadDlFont(DLFONTS.find(x => x.id === b.dataset.dl)); return; }
   const f = userFonts.find(x => x.id === b.dataset.f);
   if (f && e.target.closest('small') && confirm(`移除字型「${f.name}」？`)) {
     userFonts = userFonts.filter(x => x !== f); const list = (await DB.get('kv', 'fonts')) || []; await DB.put('kv', list.filter(x => x.id !== f.id), 'fonts');
@@ -1601,7 +2680,26 @@ $('#btnReset').onclick = async () => {
 /* ================= 互動：點擊、滑動、鍵盤、滾輪 ================= */
 let swipe = null, lastSwipe = 0;
 pagesEl.addEventListener('touchstart', e => { if (e.touches.length === 1) swipe = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }; }, { passive: true });
+pagesEl.addEventListener('touchmove', e => {
+  if (!swipe || !R.book || e.touches.length !== 1 || !bookOn()) return;
+  const t = e.touches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y;
+  if (!drag) {
+    if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.2 || !getSelection().isCollapsed) return;
+    const dir = (R.vert ? dx > 0 : dx < 0) ? 1 : -1;
+    if (dir > 0 ? R.page >= R.total - 1 : R.page <= 0) return; // 章節交界：放手後再翻
+    startDrag(dir, swipe.x, swipe.y);
+  }
+  if (e.cancelable) e.preventDefault();
+  if (!drag.queued) { drag.queued = true; const x = t.clientX, y = t.clientY; requestAnimationFrame(() => { if (drag) { drag.queued = false; moveDrag(drag.nx ?? x, drag.ny ?? y); } }); }
+  drag.nx = t.clientX; drag.ny = t.clientY;
+}, { passive: false });
+pagesEl.addEventListener('touchcancel', () => { swipe = null; if (drag) endDrag(false); }, { passive: true });
 pagesEl.addEventListener('touchend', e => {
+  if (drag) {
+    const dt = Date.now() - (swipe ? swipe.t : 0); swipe = null;
+    if (drag.nx != null) moveDrag(drag.nx, drag.ny);
+    endDrag(drag.p > 0.3 || (dt < 320 && drag.p > 0.05)); return;
+  }
   if (!swipe) return; const t = e.changedTouches[0]; const dx = t.clientX - swipe.x, dy = t.clientY - swipe.y, dt = Date.now() - swipe.t; swipe = null;
   if (dt < 700 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3 && getSelection().isCollapsed) {
     lastSwipe = Date.now(); if (R.vert ? dx > 0 : dx < 0) next(); else prev();
@@ -1665,11 +2763,11 @@ async function handleLink(a) {
       const imgs = clone.querySelectorAll('[data-src]'); for (const im of imgs) { const u = await imgURL(im.dataset.src); if (im.localName === 'img') im.src = u; }
       openModal(`<div class="mbox note-pop"><div id="fnBody"></div><div class="acts"><button class="btn" id="fnGo">跳到註釋位置</button><button class="btn primary" data-x>關閉</button></div></div>`);
       $('#fnBody').appendChild(clone);
-      $('#fnGo').onclick = () => { closeModal(); goTo(idx, { frag }); };
+      $('#fnGo').onclick = () => { closeModal(); jump(idx, { frag }); };
       return;
     }
   }
-  goTo(idx, frag ? { frag } : { offset: 0 });
+  jump(idx, frag ? { frag } : { offset: 0 });
 }
 let wheelT = 0;
 pagesEl.addEventListener('touchstart', e => {
@@ -1682,6 +2780,7 @@ pagesEl.addEventListener('wheel', e => {
   const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX; if (Math.abs(d) < 8) return;
   wheelT = now; d > 0 ? next() : prev();
 }, { passive: false });
+document.addEventListener('pointerup', e => { if (e.target.matches && e.target.matches('#slider')) setTimeout(() => e.target.blur(), 0); });
 /* 自訂翻頁鍵（藍牙翻頁器） */
 const KB = (() => { try { return Object.assign({ next: [], prev: [] }, JSON.parse(localStorage.getItem('readays-keys') || '{}')); } catch (e) { return { next: [], prev: [] }; } })();
 let kbLearn = null, kbT = 0;
@@ -1722,7 +2821,10 @@ window.addEventListener('keydown', e => {
 }, true);
 document.addEventListener('keydown', e => {
   if (!$('#viewer').hidden) { viewerKey(e); return; }
-  if (e.target.matches('input,textarea')) { if (e.key === 'Escape') e.target.blur(); return; }
+  const tg = e.target;
+  // 拉過進度條之後焦點會停在進度條上：工具列收起來時，方向鍵還是拿來翻頁
+  if (tg.matches && tg.matches('input[type=range]') && R.book && !barsOn() && !$('#settings').classList.contains('on') && /^(Arrow|Page)/.test(e.key)) tg.blur();
+  else if (tg.matches && tg.matches('input,textarea')) { if (e.key === 'Escape') tg.blur(); return; }
   if (e.key === 'Escape') { if (!$('#modal').hidden) closeModal(); else if (!pop.hidden) hidePop(); else if ($('#drawer').classList.contains('on')) closeDrawer(); else if ($('#settings').classList.contains('on')) closeSettings(); else setBars(false); return; }
   if (!R.book || !$('#modal').hidden) return;
   const k = e.key;
@@ -1730,6 +2832,9 @@ document.addEventListener('keydown', e => {
   else if (k === 'ArrowLeft') { e.preventDefault(); R.vert ? next() : prev(); }
   else if (k === 'ArrowDown' || k === 'PageDown' || k === ' ') { e.preventDefault(); next(); }
   else if (k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); prev(); }
+  // 電子書閱讀器的實體翻頁鍵、藍牙翻頁器：有些會送出音量鍵或媒體鍵，瀏覽器有轉給網頁時就拿來翻頁
+  else if (k === 'AudioVolumeDown' || k === 'VolumeDown' || k === 'MediaTrackNext' || k === 'MediaFastForward' || e.keyCode === 25) { e.preventDefault(); next(); }
+  else if (k === 'AudioVolumeUp' || k === 'VolumeUp' || k === 'MediaTrackPrevious' || k === 'MediaRewind' || e.keyCode === 24) { e.preventDefault(); prev(); }
   else if ((k === 'Enter' || k === 'm' || k === 'M') && !e.target.closest('button')) { e.preventDefault(); setBars(!barsOn()); }
 });
 $('#btnMenu').onclick = () => setBars(true);
@@ -1748,12 +2853,12 @@ slider.addEventListener('input', () => {
   tip.hidden = false; tip.textContent = `${chapterTitleOf(l.spine)}　${(f * 100).toFixed(1)}%`;
 });
 slider.addEventListener('change', async () => {
-  const l = fracToLoc(slider.value / 1000); tip.hidden = true;
+  const l = fracToLoc(slider.value / 1000); tip.hidden = true; markJump();
   if (l.spine === R.spine) goPage(Math.floor(l.within * R.total)); else await renderChapter(l.spine, { pageFrac: l.within });
-  sliding = false;
+  sliding = false; showBack();
 });
-$('#btnPrevChap').onclick = () => { if (R.spine > 0) renderChapter(R.spine - 1, { offset: 0 }); };
-$('#btnNextChap').onclick = () => { if (R.spine < R.book.spine.length - 1) renderChapter(R.spine + 1, { offset: 0 }); };
+$('#btnPrevChap').onclick = () => { if (R.spine > 0) jump(R.spine - 1, { offset: 0 }); };
+$('#btnNextChap').onclick = () => { if (R.spine < R.book.spine.length - 1) jump(R.spine + 1, { offset: 0 }); };
 
 /* ================= 看圖模式：放大、拖曳、雙指縮放 ================= */
 function imageEl(t) {
@@ -1904,7 +3009,7 @@ addEventListener('resize', () => { if (!vEl.hidden) { if (Math.abs(V.s - V.fit) 
 let modalAt = 0;
 function openModal(html, cls = '') { modalAt = Date.now(); const m = $('#modal'); m.className = cls; m.innerHTML = html; m.hidden = false; }
 function closeModal() { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; }
-$('#modal').addEventListener('click', e => { if (Date.now() - modalAt < 450) return; if (e.target.id === 'modal' || e.target.closest('[data-x]') || $('#modal').classList.contains('img')) closeModal(); });
+$('#modal').addEventListener('click', e => { if (Date.now() - modalAt < 450) return; if (e.target.id === 'modal' && e.target.classList.contains('edit')) return; /* 編輯中點到外面不關閉，避免白改 */ if (e.target.id === 'modal' || e.target.closest('[data-x]') || $('#modal').classList.contains('img')) closeModal(); });
 
 /* 按鈕 */
 $('#btnBack').onclick = closeBook;
@@ -1933,9 +3038,9 @@ document.addEventListener('drop', e => { e.preventDefault(); document.body.class
 
 /* 備份 */
 $('#btnBackup').onclick = async () => {
-  const books = await DB.all('books'), annos = {};
-  for (const b of books) { const a = await DB.get('annos', b.id); if (a) annos[b.id] = a; }
-  const data = { app: 'epub-reader', version: 1, exported: Date.now(), settings: S, books: books.map(b => ({ id: b.id, title: b.title, author: b.author, loc: b.loc, percent: b.percent, lastOpened: b.lastOpened, finished: b.finished || 0 })), annos };
+  const books = await DB.all('books'), annos = {}, edits = {};
+  for (const b of books) { const a = await DB.get('annos', b.id); if (a) annos[b.id] = a; edits[b.id] = await packEdits(b); }
+  const data = { app: 'epub-reader', version: 1, exported: Date.now(), settings: S, books: books.map(b => ({ id: b.id, title: b.title, author: b.author, loc: b.loc, percent: b.percent, lastOpened: b.lastOpened, finished: b.finished || 0, edits: edits[b.id] })), annos };
   const d = new Date(); download(`讀日子備份-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.json`, JSON.stringify(data, null, 1), 'application/json');
 };
 $('#btnRestore').onclick = () => $('#restoreInput').click();
@@ -1946,7 +3051,7 @@ $('#restoreInput').addEventListener('change', async e => {
     if (!confirm(`要還原 ${data.books.length} 本書的進度、劃線與書籤嗎？\n（已在書櫃的書會被備份內容覆蓋；不在書櫃的書，之後匯入同一個 EPUB 檔就會自動套用）`)) return;
     for (const b of data.books) {
       const rec = await DB.get('books', b.id);
-      if (rec) { rec.loc = b.loc; rec.percent = b.percent; rec.lastOpened = b.lastOpened; rec.finished = b.finished || 0; await DB.put('books', rec); }
+      if (rec) { rec.loc = b.loc; rec.percent = b.percent; rec.lastOpened = b.lastOpened; rec.finished = b.finished || 0; unpackEdits(rec, b.edits); await DB.put('books', rec); }
       else await DB.put('kv', b, 'pending:' + b.id);
       if (data.annos[b.id]) await DB.put('annos', data.annos[b.id], b.id);
     }
@@ -1963,11 +3068,37 @@ setInterval(tick, 20000); tick();
 addEventListener('pagehide', saveLocNow);
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveLocNow(); });
 
+/* 放在網站上時：註冊離線快取（同資料夾有 sw.js 才會生效；直接打開檔案時不需要） */
+const ON_WEB = /^https?:$/.test(location.protocol);
+// 網頁版：請瀏覽器把書櫃當成「重要資料」，降低被自動清除的機會
+if (ON_WEB && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
+
+/* 手機網頁版：提示「加入主畫面」，加入後就像 App 一樣、也能離線打開 */
+(() => {
+  return; /* 離線版不需要「加入主畫面」提示 */
+  const tip = $('#installTip');
+  const ua = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const isMobile = isIOS || /Android/.test(ua);
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  let dismissed = false; try { dismissed = localStorage.getItem('readays-install-tip') === 'no'; } catch (e) { }
+  if (!isMobile || standalone || dismissed) return;
+  let deferred = null;
+  const show = () => { tip.hidden = false; };
+  if (isIOS) { $('#installText').innerHTML = '點 Safari 的<b>分享</b>按鈕，選「<b>加入主畫面</b>」，讀日子就會像 App 一樣出現在桌面，沒有網路也能打開。'; $('#installGo').hidden = true; show(); }
+  else {
+    $('#installText').innerHTML = '把讀日子<b>加入主畫面</b>，就會像 App 一樣出現在桌面，沒有網路也能打開。';
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('#installGo').hidden = false; });
+    $('#installGo').hidden = true; show();
+    $('#installGo').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => { }); deferred = null; tip.hidden = true; };
+  }
+  $('#installX').onclick = () => { tip.hidden = true; try { localStorage.setItem('readays-install-tip', 'no'); } catch (e) { } };
+})();
 
 /* ================= 啟動 ================= */
 (async () => {
   await DB.open();
-  const saved = await DB.get('kv', 'settings'); if (saved) S = { ...DEFAULTS, ...saved };
+  const saved = await DB.get('kv', 'settings'); if (saved) { S = { ...DEFAULTS, ...saved }; if (!saved.flipV2) { S.flip = 'none'; S.flipV2 = 1; saveSettings(); } }   // 2026.11：預設改成不要翻頁效果（想要可在設定打開）
+  for (const f of DLFONTS) { try { const blob = await DB.get('kv', 'dlfont:' + f.id); if (blob) await loadDlFont(f, blob); } catch (e) { } }
   const fonts = (await DB.get('kv', 'fonts')) || [];
   for (const f of fonts) { try { await registerFont(f); } catch (e) { } }
   applyLook(); syncSettingsUI();
