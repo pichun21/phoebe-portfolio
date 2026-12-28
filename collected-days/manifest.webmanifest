@@ -1,0 +1,14 @@
+{
+  "name": "拾日成冊 Collected Days",
+  "short_name": "拾日成冊",
+  "description": "拾起生活的片刻，把日子收藏成冊。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f3ec",
+  "theme_color": "#f7f3ec",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
