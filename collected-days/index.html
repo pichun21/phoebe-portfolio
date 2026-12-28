@@ -605,6 +605,7 @@ select.in{appearance:none;-webkit-appearance:none;cursor:pointer;background:tran
   <label class="fl">每頁停留</label><div class="chips"><span class="chip" data-vh="1">快 1 秒</span><span class="chip on" data-vh="1.6">適中 1.6 秒</span><span class="chip" data-vh="2.6">慢 2.6 秒</span></div>
   <label class="fl">鏡頭</label><div class="chips"><span class="chip on" data-vz="zoom">先看跨頁，再逐頁放大</span><span class="chip" data-vz="flat">只看跨頁</span></div>
   <label class="fl">背景</label><div class="chips"><span class="chip on" data-vb="light">光暈白</span><span class="chip" data-vb="dark">夜晚深色</span></div>
+  <label class="fl">品牌 LOGO</label><div class="chips"><span class="chip on" data-vl="both">角落＋片尾</span><span class="chip" data-vl="corner">只放角落</span><span class="chip" data-vl="end">只放片尾</span><span class="chip" data-vl="none">不加</span></div>
   <div class="row"><button class="pill" data-close>關閉</button><button class="pill" id="vSave" style="display:none">下載影片</button><button class="pill dark" id="vGo">開始製作</button></div>
 </div></div>
 <div class="mask" id="mBatch" style="z-index:930"><div class="modal" style="width:min(500px,100%)">
@@ -1360,6 +1361,7 @@ function drawBg(ctx,W,H,t,dark){
     const gr=ctx.createRadialGradient(W*x+dx,H*y+dy,0,W*x+dx,H*y+dy,R);gr.addColorStop(0,`rgba(${c},${dark?.22:.55})`);gr.addColorStop(1,`rgba(${c},0)`);
     ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)});
 }
+function loadBrandLogo(dark){return new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-in';x.fillStyle=dark?'#f1e7d8':'#3d342c';x.fillRect(0,0,c.width,c.height);r(c)};i.onerror=()=>r(null);i.src='icons/needtodeco-logo.png'})}
 function playBook(cv,imgs,opt,onProg){
   return new Promise(resolve=>{
     const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,n=imgs.length/2,cx=W/2;
@@ -1441,6 +1443,11 @@ function playBook(cv,imgs,opt,onProg){
         ctx.fillText(opt.title,W/2,top+ph+fs*1.9);
         ctx.font=`${Math.round(fs*.42)}px "Noto Sans TC","PingFang TC",sans-serif`;ctx.fillStyle=opt.dark?'#b9ab98':'#a0907e';
         ctx.fillText(opt.sub,W/2,top+ph+fs*2.9);ctx.restore()}
+      if(opt.logo){const L=opt.logo,m=Math.min(W,H);
+        if(opt.logoAt!=='end'){const lw=m*.16,lh=lw*L.height/L.width,a=.55*Math.min(1,now/1.2)*(now>total-outro+.6&&opt.logoAt==='both'?Math.max(0,1-(now-(total-outro+.6))/.6):1);
+          ctx.save();ctx.globalAlpha=a;ctx.drawImage(L,W-lw-m*.045,H-lh-m*.045,lw,lh);ctx.restore()}
+        if(opt.logoAt!=='corner'&&now>total-outro+.9){const lw=m*.26,lh=lw*L.height/L.width,a=Math.min(1,(now-(total-outro+.9))/.8);
+          ctx.save();ctx.globalAlpha=a*.9;const yb=top+ph+Math.round(m*.045)*3.6;ctx.drawImage(L,(W-lw)/2,yb+lh>H-m*.04?Math.max(m*.03,top-lh-m*.04):yb,lw,lh);ctx.restore()}}
       if(fade<1){ctx.fillStyle=`rgba(${opt.dark?'29,25,22':'251,249,246'},${1-fade})`;ctx.fillRect(0,0,W,H)}
       onProg&&onProg(Math.min(1,now/total));
       if(now<total)requestAnimationFrame(frame);else resolve();
@@ -1474,6 +1481,7 @@ $('vGo').onclick=async()=>{
     let ph=H*(W>H?.74:.5),pw=ph*PR;if(pw*2>W*.88){pw=W*.44;ph=pw/PR}
     $('vStatus').textContent='正在準備每一頁⋯';
     const pages=vidPages(c);
+    const logoAt=vidOpt('vl')||'both',logo=logoAt==='none'?null:await loadBrandLogo(dark);
     const imgs=await rasterPages(c,pages,Math.round(pw),Math.round(ph),p=>{$('vBar').style.width=(p*30)+'%'});
     $('vStatus').textContent='錄製中⋯請保持這個畫面開著';
     const stream=cv.captureStream(30);const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:W*H*6});
@@ -1481,7 +1489,7 @@ $('vGo').onclick=async()=>{
     const stopped=new Promise(r=>rec.onstop=r);
     rec.start(250);
     const es=entriesOf(c.id);
-    await playBook(cv,imgs,{hold:+(vidOpt('vh')||1.6),dark,pages,zoom:vidOpt('vz')!=='flat',title:c.name,sub:`${es.length} 個片刻${es.length?'　·　'+es[0].date.slice(0,7).replace('-','.')+' — '+es[es.length-1].date.slice(0,7).replace('-','.'):''}`},p=>{$('vBar').style.width=(30+p*70)+'%'});
+    await playBook(cv,imgs,{hold:+(vidOpt('vh')||1.6),dark,pages,zoom:vidOpt('vz')!=='flat',logo,logoAt,title:c.name,sub:`${es.length} 個片刻${es.length?'　·　'+es[0].date.slice(0,7).replace('-','.')+' — '+es[es.length-1].date.slice(0,7).replace('-','.'):''}`},p=>{$('vBar').style.width=(30+p*70)+'%'});
     await new Promise(r=>setTimeout(r,300));rec.stop();await stopped;
     VX.ext=mime.includes('mp4')?'mp4':'webm';VX.blob=new Blob(chunks,{type:mime.split(';')[0]});
     if(VX.url)URL.revokeObjectURL(VX.url);VX.url=URL.createObjectURL(VX.blob);
