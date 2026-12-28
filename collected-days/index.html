@@ -620,7 +620,7 @@ body.reading #credit{display:none}
   <p class="note-s" id="vStatus" style="margin-top:10px"></p>
   <label class="fl">尺寸</label><div class="chips"><span class="chip on" data-vs="land">橫式 16:9</span><span class="chip" data-vs="sq">方形 1:1</span><span class="chip" data-vs="port">直式 9:16（限動／Reels）</span></div>
   <label class="fl">每頁停留</label><div class="chips"><span class="chip" data-vh="1">快 1 秒</span><span class="chip on" data-vh="1.6">適中 1.6 秒</span><span class="chip" data-vh="2.6">慢 2.6 秒</span></div>
-  <label class="fl">鏡頭</label><div class="chips"><span class="chip on" data-vz="zoom">先看跨頁，再逐頁放大</span><span class="chip" data-vz="flat">只看跨頁</span></div>
+  <label class="fl">鏡頭</label><div class="chips"><span class="chip on" data-vz="zoom">先看跨頁，再逐頁放大</span><span class="chip" data-vz="page">逐頁放大（直式推薦）</span><span class="chip" data-vz="flat">只看跨頁</span></div>
   <label class="fl">背景</label><div class="chips"><span class="chip on" data-vb="light">光暈白</span><span class="chip" data-vb="dark">夜晚深色</span></div>
   <label class="fl">品牌 LOGO</label><div class="chips"><span class="chip on" data-vl="both">角落＋片尾</span><span class="chip" data-vl="corner">只放角落</span><span class="chip" data-vl="end">只放片尾</span><span class="chip" data-vl="none">不加</span></div>
   <div class="row"><button class="pill" data-close>關閉</button><button class="pill" id="vSave" style="display:none">下載影片</button><button class="pill dark" id="vGo">開始製作</button></div>
@@ -1383,17 +1383,17 @@ function playBook(cv,imgs,opt,onProg){
     const fun=i=>opt.pages&&opt.pages[i]&&!boring.has(opt.pages[i].t);
     // ---- schedule: flips + camera keyframes ----
     const keys=[],T=[];let t=0;
-    const ov={z:1,x:cx,y:H/2};
+    const ov={z:1,x:cx,y:H/2},mid={z:Math.min(W*.96/(pw*2),H*.9/ph)*(W>H?1:1.25),x:cx,y:cyB},hv=opt.page?mid:ov;
     const K=(c)=>keys.push({t,...c});
     const pc=(spine,sd)=>({z:ZF,x:sd==='L'?spine-pw/2:spine+pw/2,y:cyB});
     function rest(spine,L,R){
       const seq=[];if(L)seq.push('L');if(R)seq.push('R');
-      if(!opt.zoom||!seq.length){t+=seq.length?hold:hold*.45;K(ov);return}
-      K(ov);seq.forEach(sd=>{t+=zt;K(pc(spine,sd));t+=hold;K(pc(spine,sd))});t+=zt;K(ov);
+      if(!opt.zoom||!seq.length){t+=seq.length?hold:hold*.45;K(hv);return}
+      K(hv);seq.forEach(sd=>{t+=zt;K(pc(spine,sd));t+=hold;K(pc(spine,sd))});t+=zt;K(hv);
     }
     K(ov);t=intro;K(ov);
     rest(cx-pw/2,false,fun(0));                       // the closed cover
-    for(let k=0;k<n;k++){T.push(t);t+=flip;K(ov);
+    for(let k=0;k<n;k++){T.push(t);t+=flip;K(k<n-1?hv:ov);
       if(k<n-1)rest(cx,fun(2*k+1),fun(2*k+2));}
     t+=.3;const total=t+outro;
     function cam(now){
@@ -1479,6 +1479,7 @@ $('vidBtn').onclick=()=>{
 function vidLen(){const pg=vidPages(catOf(openCat)),n=pg.length/2,h=+(vidOpt('vh')||1.6),z=vidOpt('vz')!=='flat';const f=pg.filter(p=>!['endp','blank','backcover'].includes(p.t)).length;return 5+n+(z?f*(h+.8)+n*.8:n*h)}
 $('mVid').addEventListener('click',e=>{const ch=e.target.closest('.chip');if(!ch||VX.busy)return;const g=Object.keys(ch.dataset)[0];
   $('mVid').querySelectorAll(`[data-${g}]`).forEach(x=>x.classList.toggle('on',x===ch));
+  if(g==='vs'&&ch.dataset.vs==='port')$('mVid').querySelectorAll('[data-vz]').forEach(x=>x.classList.toggle('on',x.dataset.vz==='page'));
   const [W,H]=VSIZES[vidOpt('vs')||'land'];const cv=$('vCanvas');cv.width=W;cv.height=H;drawBg(cv.getContext('2d'),W,H,0,vidOpt('vb')==='dark');
   $('vStatus').textContent='影片長度約 '+Math.round(vidLen())+' 秒，會即時錄製。'});
 $('vGo').onclick=async()=>{
@@ -1499,7 +1500,7 @@ $('vGo').onclick=async()=>{
     const stopped=new Promise(r=>rec.onstop=r);
     rec.start(250);
     const es=entriesOf(c.id);
-    await playBook(cv,imgs,{hold:+(vidOpt('vh')||1.6),dark,pages,zoom:vidOpt('vz')!=='flat',logo,logoAt,title:c.name,sub:`${es.length} 個片刻${es.length?'　·　'+es[0].date.slice(0,7).replace('-','.')+' — '+es[es.length-1].date.slice(0,7).replace('-','.'):''}`},p=>{$('vBar').style.width=(30+p*70)+'%'});
+    await playBook(cv,imgs,{hold:+(vidOpt('vh')||1.6),dark,pages,zoom:vidOpt('vz')!=='flat',page:vidOpt('vz')==='page',logo,logoAt,title:c.name,sub:`${es.length} 個片刻${es.length?'　·　'+es[0].date.slice(0,7).replace('-','.')+' — '+es[es.length-1].date.slice(0,7).replace('-','.'):''}`},p=>{$('vBar').style.width=(30+p*70)+'%'});
     await new Promise(r=>setTimeout(r,300));rec.stop();await stopped;
     VX.ext=mime.includes('mp4')?'mp4':'webm';VX.blob=new Blob(chunks,{type:mime.split(';')[0]});
     if(VX.url)URL.revokeObjectURL(VX.url);VX.url=URL.createObjectURL(VX.blob);
