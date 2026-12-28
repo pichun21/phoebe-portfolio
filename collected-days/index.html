@@ -1769,7 +1769,7 @@ $('cropOk').onclick=()=>{hide('mCrop');crop.cb&&crop.cb({...crop.p})};
 
 
 /* ---- add year ---- */
-function openAddYear(){const ys=yearsList();$('ayIn').value=ys.length?Math.min(...ys)-1:new Date().getFullYear();show('mAddYear');setTimeout(()=>$('ayIn').select(),200)}
+function openAddYear(){const ys=yearsList();const cy=new Date().getFullYear(),has=y=>ys.map(Number).includes(y);$('ayIn').value=!has(cy)?cy:!has(cy+1)?cy+1:Math.min(...ys)-1;show('mAddYear');setTimeout(()=>$('ayIn').select(),200)}
 $('yrAdd').onclick=openAddYear;
 $('aySave').onclick=async()=>{const y=parseInt($('ayIn').value,10);if(!(y>=1900&&y<=2100)){toast('請輸入 1900–2100 之間的年份');return}
   if(yearsList().includes(y)){toast(`${y} 已經在時間軸上了`);tl.yi=yearsList().indexOf(y);hide('mAddYear');renderYears();return}
