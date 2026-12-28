@@ -632,11 +632,17 @@ select.in{appearance:none;-webkit-appearance:none;cursor:pointer;background:tran
   <div style="height:1px;background:var(--line);margin:24px 0 20px"></div>
   <h3>備份</h3><div class="sub">backup &amp; restore</div>
   <p class="note-s">照片存在這台裝置的瀏覽器裡。換裝置或清除瀏覽資料之前，請先匯出備份。</p>
+  <p class="note-s" id="persistNote" style="margin-top:4px"></p>
   <div class="row" style="justify-content:flex-start">
     <button class="pill" id="expBtn">匯出備份</button>
     <button class="pill" id="impBtn">匯入備份</button>
     <button class="pill" id="srcBtn" style="display:none">下載網站檔</button>
     <input type="file" id="impFile" accept=".json" hidden>
+  </div>
+  <p class="note-s gdx" style="margin-top:14px">Google 雲端硬碟：備份會存在你自己的雲端硬碟（檔名「拾日成冊備份.json」），不會經過這個網站。</p>
+  <div class="row" style="justify-content:flex-start">
+    <button class="pill gdx" id="gdUp">備份到雲端硬碟</button>
+    <button class="pill gdx" id="gdDown">從雲端硬碟還原</button>
     <button class="pill dark" data-close style="margin-left:auto">關閉</button>
   </div>
 </div></div>
@@ -1863,6 +1869,37 @@ $('brand').style.cursor='pointer';$('brand').onclick=()=>{if(openCat)closeBook()
     if(d>=TH){ind.classList.remove('ready');ind.classList.add('go');ind.style.transform='translateY(30px)';setTimeout(()=>location.reload(),350)}
     else{ind.style.opacity=0;ind.style.transform='translateY(-60px)'}},{passive:true});
 })();
+/* ---- keep data from being auto-cleared ---- */
+const PERSIST={ok:false};
+(async()=>{try{if(navigator.storage&&navigator.storage.persist){PERSIST.ok=await navigator.storage.persisted()||await navigator.storage.persist()}}catch(e){}
+  const n=$('persistNote');if(n)n.textContent=PERSIST.ok?'✓ 這台裝置已設定為「不自動清除」相冊資料。':'提醒：iPhone 很久沒打開時，瀏覽器可能會清掉資料。加到主畫面使用，並定期備份會更安心。'})();
+/* ---- Google Drive backup (stored in the user's own Drive) ---- */
+const GDRIVE_CLIENT_ID='';
+if(!GDRIVE_CLIENT_ID)document.querySelectorAll('.gdx').forEach(x=>x.style.display='none');
+const GD={token:null,exp:0,file:'拾日成冊備份.json'};
+function gdLoad(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=res;s.onerror=()=>rej('load');document.head.appendChild(s)})}
+async function gdAuth(){
+  if(!GDRIVE_CLIENT_ID){toast('雲端硬碟備份尚未設定');throw 'noid'}
+  if(GD.token&&Date.now()<GD.exp)return GD.token;
+  await gdLoad();
+  return new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:GDRIVE_CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file',
+    callback:r=>{if(r.error){rej(r.error);return}GD.token=r.access_token;GD.exp=Date.now()+(r.expires_in-60)*1000;res(GD.token)},error_callback:e=>rej(e&&e.type||'cancel')});c.requestAccessToken()})}
+async function gdFind(t){const q=encodeURIComponent(`name='${GD.file}' and trashed=false`);
+  const r=await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime desc&fields=files(id,modifiedTime,size)&spaces=drive`,{headers:{Authorization:'Bearer '+t}});
+  if(!r.ok)throw 'list';return (await r.json()).files[0]||null}
+$('gdUp').onclick=async()=>{const b=$('gdUp');if(b.disabled)return;b.disabled=true;
+  try{const t=await gdAuth();toast('上傳中⋯');const f=await gdFind(t);const body=new Blob([JSON.stringify(S)],{type:'application/json'});
+    const meta=f?{}:{name:GD.file,mimeType:'application/json'};
+    const init=await fetch(`https://www.googleapis.com/upload/drive/v3/files${f?'/'+f.id:''}?uploadType=resumable`,{method:f?'PATCH':'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':'application/json','X-Upload-Content-Length':body.size},body:JSON.stringify(meta)});
+    if(!init.ok)throw 'init';const up=await fetch(init.headers.get('Location'),{method:'PUT',body});if(!up.ok)throw 'up';
+    toast('已備份到你的 Google 雲端硬碟')}catch(e){if(e!=='noid')toast(e==='cancel'||e==='popup_closed'||e==='access_denied'?'已取消':'備份失敗，請再試一次')}finally{b.disabled=false}};
+$('gdDown').onclick=async()=>{const b=$('gdDown');if(b.disabled)return;b.disabled=true;
+  try{const t=await gdAuth();const f=await gdFind(t);if(!f){toast('雲端硬碟裡還沒有備份');return}
+    const when=new Date(f.modifiedTime).toLocaleString('zh-TW',{hour12:false});
+    if(!await askConfirm(`要用 ${when} 的雲端備份取代這台裝置上的相冊嗎？目前的內容會被覆蓋。`))return;
+    toast('下載中⋯');const r=await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`,{headers:{Authorization:'Bearer '+t}});if(!r.ok)throw 'get';
+    S=migrate(await r.json());await save();renderShelf();applyLogo();hide('mSet');toast('已從雲端硬碟還原')}
+  catch(e){if(e!=='noid')toast(e==='cancel'||e==='popup_closed'||e==='access_denied'?'已取消':'還原失敗，請再試一次')}finally{b.disabled=false}};
 </script>
 </body>
 </html>
