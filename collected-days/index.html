@@ -494,6 +494,10 @@ select.in{appearance:none;-webkit-appearance:none;cursor:pointer;background:tran
   .brand span{display:none}
   .modal{padding:28px 22px 22px}
 }
+#credit{position:fixed;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:7px;font:11px/1 var(--sans);letter-spacing:.08em;color:#9a8c7c;text-decoration:none;z-index:5;opacity:.85;pointer-events:auto}
+#credit img{height:12px;width:auto;opacity:.75}
+body.reading #credit{display:none}
+@media(max-height:620px){#credit{display:none}}
 </style>
 </head>
 <body>
@@ -510,6 +514,7 @@ select.in{appearance:none;-webkit-appearance:none;cursor:pointer;background:tran
 </div>
 
 <!-- shelf -->
+<a id="credit" href="https://needtodeco.com/" target="_blank" rel="noreferrer"><img src="icons/needtodeco-logo-ink.png" alt="need to deco."><span>製作</span></a>
 <section class="view" id="shelf">
   <div class="tl-head"><div class="seg"><button class="on">書架</button><button data-tl>時間軸</button></div><div class="tl-title" id="shelfSum"></div></div>
   <div class="lvl"><div class="arc" id="arcShelf"></div></div>
@@ -622,14 +627,6 @@ select.in{appearance:none;-webkit-appearance:none;cursor:pointer;background:tran
   <div class="row"><button class="pill" data-close>取消</button><button class="pill dark" id="bxGo">開始自動排版</button></div>
 </div></div>
 <div class="mask" id="mSet"><div class="modal">
-  <h3>網站 LOGO</h3><div class="sub">your mark, top left</div>
-  <div class="logo-prev"><span class="mark" id="logoPrev"></span><div style="font-family:var(--sans);font-size:11.5px;color:var(--soft);line-height:1.7">建議用去背 PNG 或 SVG<br>也會成為瀏覽器分頁的小圖示</div></div>
-  <label class="chkrow"><input type="checkbox" id="logoHide"> LOGO 裡已經有名稱，隱藏旁邊的「拾日成冊」文字</label>
-  <div class="row" style="justify-content:flex-start;margin-top:14px">
-    <button class="pill dark" id="logoUp">上傳我的 LOGO</button><button class="pill" id="logoReset">用預設 LOGO</button>
-    <input type="file" id="logoFile" accept="image/png,image/svg+xml,image/webp,image/jpeg" hidden>
-  </div>
-  <div style="height:1px;background:var(--line);margin:24px 0 20px"></div>
   <h3>備份</h3><div class="sub">backup &amp; restore</div>
   <p class="note-s">照片存在這台裝置的瀏覽器裡。換裝置或清除瀏覽資料之前，請先匯出備份。</p>
   <p class="note-s" id="persistNote" style="margin-top:4px"></p>
@@ -975,7 +972,7 @@ addEventListener('keydown',e=>{if(!tl.on&&!openCat&&!document.querySelector('.ma
   if(e.key==='Escape'){const b=$('tlBack');b&&b.click()}});
 
 function openBook(id,entryId){
-  openCat=id;cur=0;renderBook();
+  openCat=id;cur=0;renderBook();document.body.classList.add('reading');
   $('shelf').classList.add('hidden');$('reader').classList.remove('hidden');
   $('brand').style.display='none';$('backBtn').style.display='flex';
   $('setBtn').textContent='編輯相冊';$('vidBtn').style.display='';
@@ -984,7 +981,7 @@ function openBook(id,entryId){
   setTimeout(()=>{if(entryId){const pi=3+entriesOf(id).findIndex(x=>x.id===entryId);cur=Math.floor((pi+1)/2);side=pi%2?'L':'R'}else{cur=1;side='R'}update()},550);
 }
 function closeBook(){
-  openCat=null;
+  openCat=null;document.body.classList.remove('reading');
   $('reader').classList.add('hidden');
   if(tl.fromTL){tl.fromTL=false;$('timeline').classList.remove('hidden');renderTL()}else{$('shelf').classList.remove('hidden');renderShelf()}
   $('brand').style.display='';$('backBtn').style.display='none';$('setBtn').textContent='⋯';$('vidBtn').style.display='none';
@@ -1823,21 +1820,7 @@ function migrate(d){
 }catch(e){}})();
 /* ---------- logo ---------- */
 const DEF_MARK=$('brandMark').innerHTML,DEF_FAV=$('favicon').href;
-function applyLogo(){
-  const L=S.logo;
-  $('brandMark').innerHTML=L?`<img src="${L}" alt="LOGO">`:DEF_MARK;
-  $('logoPrev').innerHTML=$('brandMark').innerHTML;
-  $('favicon').href=L||DEF_FAV;
-  const hide=!!(L&&S.logoHide);$('brandName').style.display=hide?'none':'';$('brandSub').style.display=hide?'none':'';
-  $('logoHide').checked=!!S.logoHide;$('logoHide').disabled=!L;$('logoReset').style.display=L?'':'none';
-}
-$('logoUp').onclick=()=>$('logoFile').click();
-$('logoFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();
-  r.onload=()=>{const src=r.result;if(f.type==='image/svg+xml'){S.logo=src;save();applyLogo();toast('LOGO 已更新');return}
-    const im=new Image();im.onload=()=>{const k=Math.min(1,320/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-      c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.logo=c.toDataURL('image/png');save();applyLogo();toast('LOGO 已更新')};im.src=src};r.readAsDataURL(f)};
-$('logoReset').onclick=()=>{S.logo=null;S.logoHide=false;save();applyLogo();toast('已換回預設 LOGO')};
-$('logoHide').onchange=e=>{S.logoHide=e.target.checked;save();applyLogo()};
+function applyLogo(){$('brandMark').innerHTML=DEF_MARK;$('favicon').href=DEF_FAV}
 $('brand').style.cursor='pointer';$('brand').onclick=()=>{if(openCat)closeBook();else if(tl.on)showTL(false)};
 (async()=>{
   size();
