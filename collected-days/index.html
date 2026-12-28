@@ -579,6 +579,7 @@ body.reading #credit{display:none}
   <label class="fl">封面照片</label><div class="cvpick" id="cvpick"></div>
   <input type="file" id="cvFile" accept="image/*" hidden>
   <button class="pill adj" id="aAdj">⤧ 調整封面位置</button>
+  <button class="pill adj" id="aRelay" style="display:none">↻ 整本重新排版</button>
   <div class="row">
     <button class="pill ghost-danger" id="aDel">刪除相冊</button>
     <button class="pill" data-close>取消</button>
@@ -991,7 +992,7 @@ $('setBtn').onclick=()=>openCat?openAlbum(openCat):show('mSet');
 
 /* ---- album modal ---- */
 let aEdit=null,aColor=COLORS[0][1],aCover=null,aPos=null,aStyle='jp',aJc=JPC[0][1];
-function openAlbum(id){
+function openAlbum(id){const rb=$('aRelay');if(rb){rb.dataset.cid=id||'';rb.style.display=id&&entriesOf(id).length?'':'none'}
   aEdit=id;const c=id?catOf(id):null;
   aColor=c&&c.color?c.color:COLORS[S.cats.length%COLORS.length][1];aStyle=c?cvStyle(c):'jp';aJc=c?cvColor(c)&&(c.jc||JPC[S.cats.indexOf(c)%JPC.length][1]):JPC[S.cats.length%JPC.length][1];
   $('aTitle').textContent=c?'編輯相冊':'新的相冊';
@@ -1863,6 +1864,30 @@ $('brand').style.cursor='pointer';$('brand').onclick=()=>{if(openCat)closeBook()
 const PERSIST={ok:false};
 (async()=>{try{if(navigator.storage&&navigator.storage.persist){PERSIST.ok=await navigator.storage.persisted()||await navigator.storage.persist()}}catch(e){}
   const n=$('persistNote');if(n)n.textContent=PERSIST.ok?'✓ 這台裝置已設定為「不自動清除」相冊資料。':'提醒：iPhone 很久沒打開時，瀏覽器可能會清掉資料。加到主畫面使用，並定期備份會更安心。'})();
+/* ---- re-layout a whole album ---- */
+async function relayoutAlbum(cid){
+  const es=entriesOf(cid);if(!es.length){toast('這本相冊還沒有照片');return}
+  if(!await askConfirm(`要把「${catOf(cid).name}」整本重新排版嗎？\n同一天的照片會重新分頁、換新的排法，你寫的文字會保留。`))return;
+  const days={};
+  for(const e of es){const d=e.date||'';const D=days[d]=days[d]||{ph:[],tx:[],ids:[]};D.ids.push(e.id);
+    if(e.layout==='free'){(e.items||[]).forEach(o=>{if(o.t==='photo'&&o.src)D.ph.push({t:'photo',src:o.src,ar:o.ar});
+      else if(o.t==='text'&&!o.ph&&!o.fixed&&o.role!=='date'&&(o.text||'').trim())D.tx.push({t:'text',text:o.text})})}
+    else{if(e.img)D.ph.push({t:'photo',src:e.img,ar:await imgAR(e.img)});
+      if(e.cap)D.tx.push({t:'text',text:e.cap});if(e.note)D.tx.push({t:'text',text:e.note})}}
+  const made=[];let si=0;bxLast=null;
+  for(const [date,D] of Object.entries(days)){
+    if(!D.ph.length){made.push(...es.filter(e=>D.ids.includes(e.id)));continue}
+    const [y,m,d]=date.split('-');const dt=date?`${y} . ${m} . ${d}`:'';let i=0,first=true;
+    for(const n of bxPlan(D.ph.length)){const grp=D.ph.slice(i,i+n);i+=n;const tx=first?D.tx:[];
+      const T=bxPick(n,'mix');
+      if(!T&&!tx.length){made.push({id:uid(),cat:cid,img:grp[0].src,date,cap:'',note:'',layout:SINGLE[si++%SINGLE.length]})}
+      else{const TT=T||varyTpl(pickAuto(n));made.push({id:uid(),cat:cid,img:grp[0].src,date,cap:'',note:'',layout:'free',tpl:TT.n,items:layoutWith(TT,[...grp,...tx],dt)})}
+      first=false}
+  }
+  S.entries=S.entries.filter(e=>e.cat!==cid).concat(made);await save();
+  hide('mAlbum');cur=1;side='R';renderBook();update();toast(`已重新排好 ${made.length} 頁`);
+}
+$('aRelay').onclick=()=>{const id=$('aRelay').dataset.cid;if(id)relayoutAlbum(id)};
 </script>
 </body>
 </html>
