@@ -1558,6 +1558,18 @@ TPLS.push(
   {n:'雙拍立得',items:[PH(9,10,50,1,{r:-4,frame:'polaroid',tape:true}),PH(41,45,50,1,{r:3,frame:'polaroid'}),TX('title',9,86,46,4,{f:'hand'})]},
   {n:'一大一小',items:[PH(8,7,84,1.333),PH(57,58,35,1,{frame:'white',r:3}),TX('title',8,61,44,4.6),TX('note',8,69,44,3,{c:'#7d6e60'})]}
 );
+TPLS.push(
+  {n:'直幅大圖',items:[PH(14,6,72,.75),TX('title',14,82,72,4.2,{a:'center'}),TX('date',14,88.5,72,2.4,{a:'center',f:'sans',c:'#a0907e'})]},
+  {n:'居中拍立得',items:[DECO('paper',0,0,100,100,{c:'#efe9df'}),PH(22,16,56,1,{r:-2.5,frame:'polaroid',tape:true}),TX('title',14,72,72,5,{a:'center',f:'hand'}),TX('date',14,80,72,2.4,{a:'center',f:'sans',c:'#a0907e'})]},
+  {n:'一大兩小',items:[PH(8,7,84,1.5),PH(8,53,40,1.333),PH(52,53,40,1.333),TX('title',8,80,60,4),TX('date',8,86.5,60,2.4,{f:'sans',c:'#a0907e'})]},
+  {n:'一大三小',items:[PH(8,7,84,1.5),PH(8,53,26.5,1),PH(36.75,53,26.5,1),PH(65.5,53,26.5,1),TX('title',8,78,84,4,{a:'center'}),TX('date',8,84.5,84,2.4,{a:'center',f:'sans',c:'#a0907e'})]},
+  {n:'左大右三',items:[PH(7,10,52,.66),PH(62,10,31,1.333),PH(62,31,31,1.333),PH(62,52.1,31,1.333),TX('title',7,76,86,4.2),TX('note',7,83,86,3,{c:'#7d6e60'})]},
+  {n:'白框錯落',items:[DECO('paper',0,0,100,100,{c:'#ece6dc'}),PH(8,6,46,1.25,{frame:'white',r:-2}),PH(48,18,44,1,{frame:'white',r:2.5}),PH(6,40,42,1,{frame:'white',r:1.5}),PH(50,55,42,1.333,{frame:'white',r:-2}),TX('title',8,84,60,4.4,{f:'wenkai'}),TX('date',8,90.5,60,2.4,{f:'sans',c:'#a0907e'})]},
+  {n:'拍立得田字',items:[DECO('paper',0,0,100,100,{c:'#e8ece4'}),PH(10,12,38,1,{frame:'polaroid',r:-2}),PH(52,10,38,1,{frame:'polaroid',r:2.5,tape:true}),PH(9,46,38,1,{frame:'polaroid',r:1.5}),PH(53,48,38,1,{frame:'polaroid',r:-2}),TX('title',10,84,80,5,{a:'center',f:'hand'})]},
+  {n:'一字排開',items:[TX('date',6,14,88,2.4,{a:'center',f:'sans',c:'#a0907e'}),TX('title',6,20,88,6,{a:'center'}),PH(6,40,20.5,.75),PH(28.5,40,20.5,.75),PH(51,40,20.5,.75),PH(73.5,40,20.5,.75),TX('note',12,74,76,3,{a:'center',c:'#7d6e60'})]},
+  {n:'錯位四格',items:[PH(8,8,50,1.333),PH(62,14,30,.75),PH(8,41,30,.75),PH(42,47,50,1.333),TX('title',8,80,84,4.2),TX('date',8,86.5,84,2.4,{f:'sans',c:'#a0907e'})]},
+  {n:'橫條四景',items:[PH(18,5,64,2.4),PH(18,26.5,64,2.4),PH(18,48,64,2.4),PH(18,69.5,64,2.4),TX('date',18,91.5,64,2.4,{a:'right',f:'sans',c:'#a0907e'})]}
+);
 const TXT_PH={title:'標題',note:'寫一點這天的事⋯',cap:'說點什麼',date:''};
 function tplDate(){const d=$('fDate').value;if(!d)return '';const [y,m,dd]=d.split('-');return `${y} . ${m} . ${dd}`}
 function layoutWith(T,items,dateTxt){
@@ -1663,13 +1675,15 @@ $('bxFile').onchange=e=>{BX.files=[...e.target.files].filter(f=>f.type.startsWit
 function bxPlan(n){ // split one day's photos into page sizes
   const per=bxOpt('bn')||'auto',out=[];
   if(per!=='auto'){const k=+per;for(let i=0;i<n;i+=k)out.push(Math.min(k,n-i));return out}
-  if(n<=4)return [n];
-  let r=n;if(n>=6){out.push(1);r--}          // a quiet single-photo page opens a busy day
-  while(r>0){if(r<=4){out.push(r);break}if(r===5){out.push(3,2);break}out.push(4);r-=4}
+  const W={1:.24,2:.3,3:.26,4:.2};let r=n,last=0;
+  while(r>0){const ks=[1,2,3,4].filter(k=>k<=r&&!(r-k===0&&false));
+    const w=ks.map(k=>W[k]*(k===last?.35:1));let t=Math.random()*w.reduce((a,b)=>a+b),k=ks[0];
+    for(let i=0;i<ks.length;i++){t-=w[i];if(t<=0){k=ks[i];break}}
+    out.push(k);r-=k;last=k}
   return out;
 }
 const SINGLE=['polaroid','gallery','corner','full'];
-const JP_SET=['一張留白','上下兩張','大小錯落','三格一列','四格方陣','橫幅大圖','文字為主','角標雙框','錯落相紙','圓角卡片'];
+const JP_SET=['直幅大圖','一大兩小','一大三小','左大右三','錯位四格','一字排開','一張留白','上下兩張','大小錯落','三格一列','四格方陣','橫幅大圖','文字為主','角標雙框','錯落相紙','圓角卡片'];
 const STRIP_SET=['拍貼四格','拍貼三格','拍貼雙排','底片四格','底片雙卷','大圖小拍貼'];
 let bxLast=null;
 function bxPick(k,style,idx,ph){
