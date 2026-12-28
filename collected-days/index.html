@@ -436,7 +436,7 @@ button{font:inherit;color:inherit}
 .fi.deco.lmk.br{border:none;border-bottom:1.5px solid var(--dc);border-right:1.5px solid var(--dc)}
 .fi.deco.line{background:var(--dc);box-shadow:none}
 .fi.deco.torn{background-color:var(--dc);background-image:var(--noise)}
-.fr-mat{background:#fbfbf8;background-image:var(--noise);box-shadow:calc(var(--w)*.03) calc(var(--w)*.03) 0 rgba(60,60,50,.13),0 1px 2px rgba(0,0,0,.08)}
+.fr-mat{background:#fbfbf8;background-image:var(--noise);box-shadow:calc(var(--w)*.016) calc(var(--w)*.016) 0 rgba(60,60,50,.09),0 1px 2px rgba(0,0,0,.08)}
 .fr-mat .clip{inset:calc(var(--w)*.022)!important}
 .fr-card,.fr-card .clip{border-radius:calc(var(--w)*.04)}
 .fr-card{box-shadow:0 10px 24px -12px rgba(60,40,20,.35)}
@@ -1586,9 +1586,9 @@ function layoutWith(T,items,dateTxt){
   out.tplName=T.n;return out;
 }
 const slotsOf=T=>T.items.filter(o=>o.t==='photo').length;
-function pickAuto(n,not){
-  let c=TPLS.filter(T=>slotsOf(T)===n&&T.n!==not);
-  if(n===1)c=c.concat(TPLS.filter(T=>['橫幅大圖','文字為主'].includes(T.n)&&T.n!==not));
+function pickAuto(n,not,hasText){
+  let c=TPLS.filter(T=>slotsOf(T)===n&&T.n!==not&&(hasText||!TEXTY.includes(T.n)));
+  if(n===1)c=c.concat(TPLS.filter(T=>['橫幅大圖'].concat(hasText?['文字為主']:[]).includes(T.n)&&T.n!==not));
   if(!c.length){const m=Math.min(...TPLS.map(slotsOf).filter(k=>k>=n));c=TPLS.filter(T=>slotsOf(T)===m&&T.n!==not)}
   if(!c.length)c=TPLS.filter(T=>T.n!==not);
   return c[Math.floor(Math.random()*c.length)];
@@ -1609,7 +1609,7 @@ async function rerollEntry(id){
     const L=['polaroid','gallery','corner','full'].filter(x=>x!==e.layout);e.layout=L[Math.floor(Math.random()*L.length)];e.img=photos[0].src;e.items=null;e.tpl=null;
   }else{
     const base=e.layout==='free'?e.items:[...photos,...(e.cap?[{t:'text',text:e.cap}]:[]),...(e.note?[{t:'text',text:e.note}]:[])];
-    const T=pickAuto(photos.length,e.tpl);e.items=layoutWith(varyTpl(T),base,dt);e.tpl=T.n;e.layout='free';
+    const T=pickAuto(photos.length,e.tpl,base.some(x=>x.t==='text'&&!x.ph&&!x.fixed&&x.role!=='date'&&(x.text||'').trim()));e.items=layoutWith(varyTpl(T),base,dt);e.tpl=T.n;e.layout='free';
   }
   await save();renderBook();toast('換了一個排法');
 }
@@ -1681,13 +1681,14 @@ function bxPlan(n){ // split one day's photos into page sizes
     out.push(k);r-=k;last=k}
   return out;
 }
+const TEXTY=['文字為主','三格一列','一字排開'];
 const SINGLE=['polaroid','gallery','corner','full'];
 const JP_SET=['直幅大圖','一大兩小','一大三小','左大右三','錯位四格','一字排開','一張留白','上下兩張','大小錯落','三格一列','四格方陣','橫幅大圖','文字為主','角標雙框','錯落相紙','圓角卡片'];
 const STRIP_SET=['拍貼四格','拍貼三格','拍貼雙排','底片四格','底片雙卷','大圖小拍貼'];
 let bxLast=null;
-function bxPick(k,style,idx,ph){
+function bxPick(k,style,idx,ph,hasText){
   if(k===1&&style!=='jp'&&Math.random()<.5)return null;            // half of the singles use the classic page layouts
-  const pool=TPLS.filter(T=>slotsOf(T)===k&&(style==='jp'?JP_SET.includes(T.n):style==='strip'?(STRIP_SET.includes(T.n)||k<3):true));
+  const pool=TPLS.filter(T=>slotsOf(T)===k&&(hasText||!TEXTY.includes(T.n))&&(style==='jp'?JP_SET.includes(T.n):style==='strip'?(STRIP_SET.includes(T.n)||k<3):true));
   if(!pool.length)return null;
   let c=pool.filter(T=>T.n!==bxLast);if(!c.length)c=pool;
   const T=pickOne(c);bxLast=T.n;
@@ -1703,7 +1704,10 @@ function varyTpl(T){
   if(paper)paper.c=pickOne(LIGHT_PAPER);
   else if(T.n!=='滿版編號'&&Math.random()<.55)items.unshift({t:'deco',kind:'paper',x:0,y:0,w:100,h:100,r:0,lk:true,c:pickOne(LIGHT_PAPER)});
   if(!isStrip(T)){
-    const fr=pickOne(['none','none','white','white','mat','shadow','card','polaroid']);
+    const ps=items.filter(o=>o.t==='photo');let gap=99;
+    for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const a=ps[i],b=ps[j];
+      const gx=Math.max(b.x-(a.x+a.w),a.x-(b.x+b.w)),gy=Math.max(b.y-(a.y+a.h),a.y-(b.y+b.h));gap=Math.min(gap,Math.max(gx,gy))}
+    const fr=pickOne(gap<6?['none','none','white','shadow','card']:['none','none','white','white','mat','shadow','card','polaroid']);
     items.forEach(o=>{if(o.t!=='photo')return;
       if(o.frame==='none'||!o.frame){o.frame=fr;if(fr==='polaroid'){o.tape=Math.random()<.5;o.pc=pickOne(['#fbfaf6','#fbfaf6','#f3ead8','#d4e6dc','#f2d4d9'])}}
       if(o.r)o.r=+(o.r+rand(-1.4,1.4)).toFixed(1);
@@ -1879,7 +1883,7 @@ async function relayoutAlbum(cid){
     if(!D.ph.length){made.push(...es.filter(e=>D.ids.includes(e.id)));continue}
     const [y,m,d]=date.split('-');const dt=date?`${y} . ${m} . ${d}`:'';let i=0,first=true;
     for(const n of bxPlan(D.ph.length)){const grp=D.ph.slice(i,i+n);i+=n;const tx=first?D.tx:[];
-      const T=bxPick(n,'mix');
+      const T=bxPick(n,'mix',0,null,tx.length>0);
       if(!T&&!tx.length){made.push({id:uid(),cat:cid,img:grp[0].src,date,cap:'',note:'',layout:SINGLE[si++%SINGLE.length]})}
       else{const TT=T||varyTpl(pickAuto(n));made.push({id:uid(),cat:cid,img:grp[0].src,date,cap:'',note:'',layout:'free',tpl:TT.n,items:layoutWith(TT,[...grp,...tx],dt)})}
       first=false}
