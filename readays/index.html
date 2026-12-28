@@ -503,6 +503,30 @@ html[data-theme=dark] .flipper .tube b{background:linear-gradient(90deg,rgba(255
   #printBook .ptoc a.sub{margin-inline-start:1.5em;font-size:.94em}
   #printBook .ptoc a.sub2{margin-inline-start:3em;font-size:.9em}
 }
+/* 編輯書籍資訊：換封面、改書名作者 */
+.mbox.edit{max-width:600px}
+.mbox.edit h3{font-weight:700}
+.ed-top{display:grid;grid-template-columns:132px minmax(0,1fr);gap:22px;align-items:start}
+.ed-top .cover canvas{width:100%;height:100%;object-fit:cover;display:block}
+.ed-f{display:block;margin:0 0 14px;font-size:13px;color:var(--muted)}
+.ed-f input{display:block;width:100%;margin-top:6px;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font-size:16px;outline:none}
+.ed-f input:focus{border-color:var(--accent)}
+.ed-btns{display:flex;flex-wrap:wrap;gap:8px}
+.mbox.edit .btn{min-height:40px}
+.ed-crop{margin-top:20px}
+.ed-crop .ed-btns{margin-top:12px}
+.ed-hint{font-size:13px;line-height:1.7;color:var(--muted);margin:0 0 10px}
+.ed-stage{position:relative;isolation:isolate;width:fit-content;margin:0 auto;overflow:hidden;border-radius:6px;box-shadow:0 0 0 1px var(--line);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ed-stage canvas{display:block;max-width:100%;max-height:36vh}
+.ed-box{position:absolute;box-shadow:0 0 0 9999px rgba(15,18,25,.58);outline:2px solid #fff;outline-offset:-2px;cursor:move;touch-action:none}
+.ed-box i{position:absolute;width:36px;height:36px;touch-action:none}
+.ed-box i::after{content:"";position:absolute;width:16px;height:16px;border:0 solid var(--shu)}
+.ed-box [data-h=nw]{left:0;top:0;cursor:nwse-resize}.ed-box [data-h=nw]::after{left:0;top:0;border-width:5px 0 0 5px}
+.ed-box [data-h=ne]{right:0;top:0;cursor:nesw-resize}.ed-box [data-h=ne]::after{right:0;top:0;border-width:5px 5px 0 0}
+.ed-box [data-h=sw]{left:0;bottom:0;cursor:nesw-resize}.ed-box [data-h=sw]::after{left:0;bottom:0;border-width:0 0 5px 5px}
+.ed-box [data-h=se]{right:0;bottom:0;cursor:nwse-resize}.ed-box [data-h=se]::after{right:0;bottom:0;border-width:0 5px 5px 0}
+.mbox.edit .acts{flex-wrap:wrap;position:sticky;bottom:-22px;z-index:2;margin:16px -24px -22px;padding:12px 24px 18px;background:var(--panel);border-top:1px solid var(--line);border-radius:0 0 22px 22px}
+@media (max-width:520px){.ed-top{grid-template-columns:96px minmax(0,1fr);gap:16px}.mbox.edit{padding:20px 18px 22px;max-height:88vh}.mbox.edit .acts{margin:16px -18px -22px;padding:12px 18px 16px}.mbox.edit .acts .btn{flex:1 1 auto}}
 </style>
 </head>
 <body>
@@ -526,6 +550,7 @@ html[data-theme=dark] .flipper .tube b{background:linear-gradient(90deg,rgba(255
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
   <symbol id="i-convert" viewBox="0 0 24 24"><path d="M4 7h11l-3-3M20 17H9l3 3"/><path d="M17 4v6M7 14v6" opacity=".0"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4.5 17l5-4.5 3.5 3 3-2.5 3.5 3"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/></symbol>
 </svg>
 
@@ -691,7 +716,7 @@ html[data-theme=dark] .flipper .tube b{background:linear-gradient(90deg,rgba(255
   <div class="srow"><div class="lab">翻頁</div><div class="ctl"><div class="seg" data-seg="flip"><button data-v="book">翻書</button><button data-v="slide">滑動</button><button data-v="none">無</button></div></div></div>
 
   <h4 class="sgh">轉換</h4>
-  <div class="srow" id="pdfRow"><div class="lab">PDF</div><div class="ctl"><button class="btn" id="btnPdf">匯出這本書的 PDF</button></div></div>
+  <div class="srow" id="pdfRow"><div class="lab">PDF</div><div class="ctl"><button class="btn" id="btnPdf">匯出這本書的 PDF</button> <button class="btn" id="btnTxt">匯出 TXT</button> <button class="btn" id="btnHtml">匯出 HTML</button></div></div>
   <div class="srow"><div class="lab">簡轉繁</div><div class="ctl"><div class="togrow"><div>轉成繁體（台灣用語）<div class="sub">视频→影片、软件→軟體</div></div><button class="tog" data-tog="convert" aria-label="簡轉繁"></button></div></div></div>
   <div class="srow"><div class="lab">引號</div><div class="ctl"><div class="togrow"><div>“ ” 換成「 」</div><button class="tog" data-tog="quotes" aria-label="引號轉換"></button></div></div></div>
 
@@ -754,7 +779,7 @@ async function download(name, text, type = 'text/plain') {
   const blob = text instanceof Blob ? text : new Blob([text], { type: type + ';charset=utf-8' });
   if (window.showSaveFilePicker) {
     try {
-      const h = await showSaveFilePicker({ suggestedName: name, types: [{ description: { '.md': 'Markdown 文件', '.txt': '純文字', '.json': '備份檔', '.epub': 'EPUB 電子書' }[ext] || '檔案', accept: { [type]: [ext] } }] });
+      const h = await showSaveFilePicker({ suggestedName: name, types: [{ description: { '.md': 'Markdown 文件', '.txt': '純文字', '.json': '備份檔', '.epub': 'EPUB 電子書', '.html': '網頁檔' }[ext] || '檔案', accept: { [type]: [ext] } }] });
       const w = await h.createWritable(); await w.write(blob); await w.close();
       return true;
     } catch (err) { if (err && err.name === 'AbortError') return false; /* 其他錯誤就改用一般下載 */ }
@@ -1058,7 +1083,7 @@ async function exportTradEpub(b) {
   const file = await DB.get('files', b.id); if (!file) { toast('找不到書檔，請重新匯入'); return; }
   try {
     toast('轉換中…', 60000);
-    const zip = await JSZip.loadAsync(file);
+    const zip = await loadBookZip(file, b, true);
     await parsePackage(zip); // 有 DRM 的書會在這裡停下
     const out = new JSZip();
     out.file('mimetype', 'application/epub+zip', { compression: 'STORE', createFolders: false }); // EPUB 規定 mimetype 要放第一個、不壓縮
@@ -1125,7 +1150,7 @@ async function exportPdf(b) {
   };
   try {
     toast('準備 PDF…', 120000);
-    const zip = await JSZip.loadAsync(file);
+    const zip = await loadBookZip(file, b);
     const pkg = await parsePackage(zip);
     // 借用閱讀器的章節處理（清掉腳本、簡轉繁、圖片路徑）；用完就把原本開著的書還回去
     keep = R.book; R.book = { zip, spine: pkg.spine, imgCache: new Map() };
@@ -1230,6 +1255,351 @@ async function exportPdf(b) {
   addEventListener('touchcancel', () => { if (on) reset(); y0 = null; on = false; });
 })();
 
+/* ================= 匯出 TXT（給螢幕報讀軟體用：純文字、簡轉繁、每章有標題行、圖片改成文字說明、註釋保留） ================= */
+const TXT_BLOCK = /^(p|div|h[1-6]|li|dt|dd|blockquote|pre|tr|section|article|aside|header|footer|figure|figcaption|table|ul|ol|dl|nav|hr|caption)$/;
+function domToText(root) {
+  const out = [];
+  let line = '';
+  const flush = () => { const t = line.replace(/[ \t 　]+/g, m => m.includes('　') ? '　' : ' ').trim(); if (t) out.push(t); line = ''; };
+  const walk = n => {
+    if (n.nodeType === 3) { line += n.data.replace(/\s+/g, ' '); return; }
+    if (n.nodeType !== 1) return;
+    const t = n.localName;
+    if (t === 'br') { flush(); return; }
+    if (t === 'img' || t === 'image') { const alt = (n.getAttribute('alt') || n.getAttribute('title') || '').trim(); if (alt && !/^(cover|image|img|圖片?)$/i.test(alt)) line += `〔圖：${alt}〕`; return; }
+    if (t === 'svg' && !n.querySelector('text')) { for (const c of n.querySelectorAll('image')) walk(c); return; }
+    if (t === 'rt' || t === 'rp') return; // 注音／拼音不唸
+    const isNote = n.dataset && n.dataset.fn;
+    const blk = TXT_BLOCK.test(t) || isNote;
+    const head = /^h[1-6]$/.test(t);
+    if (blk) flush();
+    if (head) out.push('');
+    if (isNote) line += '【註】';
+    if ((t === 'sup' || /noteref/.test(n.getAttribute('epub:type') || n.getAttributeNS('http://www.idpf.org/2007/ops', 'type') || '')) && /^\s*[\[(（〔]?[\d０-９*※]{1,4}[\])）〕]?\s*$/.test(n.textContent)) { line += '〔註' + n.textContent.replace(/[\s\[\]()（）〔〕]/g, '') + '〕'; return; }
+    if (t === 'td' || t === 'th') { for (const c of n.childNodes) walk(c); line += '　'; return; }
+    for (const c of n.childNodes) walk(c);
+    if (blk) flush();
+    if (head) out.push('');
+  };
+  walk(root); flush();
+  return out.join('\n').replace(/【註】\n+/g, '【註】').replace(/\n{3,}/g, '\n\n').trim();
+}
+/* 匯出 HTML：真正的標題（NVDA 按 H 跳章）、可點的目錄和註釋、圖片換成文字說明，單一檔案不用安裝 */
+async function exportHtml(b) {
+  if (txtBusy) return;
+  const file = await DB.get('files', b.id); if (!file) { toast('找不到書檔，請重新匯入'); return; }
+  txtBusy = true; const keep = R.book;
+  try {
+    toast('準備 HTML…', 120000);
+    const zip = await loadBookZip(file, b);
+    const pkg = await parsePackage(zip);
+    R.book = { zip, spine: pkg.spine, imgCache: new Map() };
+    const title = cv(pkg.title || b.title), author = cv(pkg.author || b.author || '');
+    let toc = []; try { toc = await parseToc(zip, pkg); } catch (e) { }
+    const tocBy = new Map(); for (const t of toc) if (!t.frag && !tocBy.has(t.path)) tocBy.set(t.path, cv(t.label));
+    const pathIndex = new Map(pkg.spine.map((x, i) => [x.path, i]));
+    const box = document.createElement('main');
+    for (let i = 0; i < pkg.spine.length; i++) {
+      let dom; try { dom = await chapterDOM(i); } catch (e) { continue; }
+      for (const im of dom.querySelectorAll('img,svg')) {
+        const alt = ((im.getAttribute('alt') || im.getAttribute('title') || (im.querySelector && im.querySelector('title') || {}).textContent || '') + '').trim();
+        if (alt && !/^(cover|image|img|圖片?)$/i.test(alt)) { const sp = document.createElement('span'); sp.textContent = '〔圖：' + alt + '〕'; im.replaceWith(sp); } else im.remove();
+      }
+      dom.querySelectorAll('rt,rp').forEach(x => x.remove());
+      if (!dom.textContent.trim()) continue;
+      for (const el of dom.querySelectorAll('[id]')) el.id = 'p' + i + '-' + el.id;
+      for (const a of dom.querySelectorAll('a')) {
+        const j = pathIndex.get(a.dataset.path);
+        if (a.dataset.ext) { } else if (j == null) a.removeAttribute('href');
+        else a.setAttribute('href', '#' + (a.dataset.frag ? 'p' + j + '-b-' + a.dataset.frag : 'c' + j));
+      }
+      for (const el of [dom, ...dom.querySelectorAll('*')]) {
+        if (el.dataset && el.dataset.fn) el.setAttribute('role', 'note');
+        for (const at of [...el.attributes]) if (!/^(id|href|role|lang|colspan|rowspan|scope)$/.test(at.name)) el.removeAttribute(at.name);
+      }
+      const sec = document.createElement('section'); sec.id = 'c' + i;
+      const name = tocBy.get(pkg.spine[i].path);
+      if (!dom.querySelector('h1,h2,h3') && name) { const h = document.createElement('h2'); h.textContent = name; sec.appendChild(h); }
+      while (dom.firstChild) sec.appendChild(dom.firstChild);
+      box.appendChild(sec);
+      if (i % 5 === 0) { $('#toast').textContent = `準備 HTML…（${i + 1} / ${pkg.spine.length} 章）`; await sleep(0); }
+    }
+    for (const a of box.querySelectorAll('a[href^="#p"]')) if (!box.querySelector('#' + CSS.escape(a.getAttribute('href').slice(1)))) { const m = a.getAttribute('href').match(/^#p(\d+)-/); a.setAttribute('href', '#c' + m[1]); }
+    R.book = keep;
+    const tocHtml = toc.map(t => { const j = pathIndex.get(t.path); if (j == null) return ''; let id = t.frag ? 'p' + j + '-b-' + t.frag : 'c' + j; if (!box.querySelector('#' + CSS.escape(id))) id = 'c' + j; if (!box.querySelector('#' + CSS.escape(id))) return ''; return `<li style="margin-left:${(t.level || 0) * 1.5}em"><a href="#${id}">${esc(cv(t.label))}</a></li>`; }).join('');
+    const html = `<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
+<style>body{max-width:42em;margin:2em auto;padding:0 1.2em;font:1.15rem/1.9 "Microsoft JhengHei","PingFang TC",sans-serif;color:#111;background:#fff}h1,h2,h3,h4{line-height:1.4}nav ol{list-style:none;padding:0}section{border-top:1px solid #ccc;margin-top:2.5em;padding-top:1em}[role=note]{font-size:.92em;color:#333;border-left:3px solid #ccc;padding-left:.8em}a{color:#1a4fa0}table{border-collapse:collapse}td,th{border:1px solid #999;padding:.2em .4em}</style></head>
+<body><header><h1>${esc(title)}</h1>${author ? `<p>作者：${esc(author)}</p>` : ''}</header>
+${tocHtml ? `<nav aria-label="目錄"><h2>目錄</h2><ol>${tocHtml}</ol></nav>` : ''}
+${box.innerHTML}
+</body></html>`;
+    $('#toast').classList.remove('on');
+    if (await download(title + '.html', html, 'text/html')) toast('已匯出 HTML');
+  } catch (e) {
+    console.error(e); R.book = keep; toast('匯出失敗：' + e.message, 4000);
+  } finally { txtBusy = false; }
+}
+let txtBusy = false;
+async function exportTxt(b) {
+  if (txtBusy) return;
+  const file = await DB.get('files', b.id); if (!file) { toast('找不到書檔，請重新匯入'); return; }
+  txtBusy = true; const keep = R.book;
+  try {
+    toast('準備 TXT…', 120000);
+    const zip = await loadBookZip(file, b);
+    const pkg = await parsePackage(zip);
+    R.book = { zip, spine: pkg.spine, imgCache: new Map() };
+    const title = cv(pkg.title || b.title), author = cv(pkg.author || b.author || '');
+    let toc = []; try { toc = await parseToc(zip, pkg); } catch (e) { }
+    const tocBy = new Map(); for (const t of toc) if (!t.frag && !tocBy.has(t.path)) tocBy.set(t.path, cv(t.label));
+    const parts = [title + (author ? '\n作者：' + author : '')];
+    if (toc.length) parts.push('目錄\n' + toc.map(t => (t.level ? '　'.repeat(t.level) : '') + cv(t.label)).join('\n'));
+    for (let i = 0; i < pkg.spine.length; i++) {
+      let dom; try { dom = await chapterDOM(i); } catch (e) { continue; }
+      const text = domToText(dom); if (!text) continue;
+      const name = tocBy.get(pkg.spine[i].path);
+      // 每章前面放分隔行，報讀時好分辨；章名已經在內文第一行就不重複
+      parts.push('＝＝＝＝＝＝＝＝' + (name && !text.startsWith(name) ? '\n' + name : ''), text);
+      if (i % 5 === 0) { $('#toast').textContent = `準備 TXT…（${i + 1} / ${pkg.spine.length} 章）`; await sleep(0); }
+    }
+    R.book = keep;
+    const body = '﻿' + parts.join('\n\n').replace(/\n/g, '\r\n') + '\r\n'; // UTF-8 BOM＋Windows 換行，記事本和報讀軟體都能正確顯示
+    $('#toast').classList.remove('on');
+    if (await download(title + '.txt', body, 'text/plain')) toast('已匯出 TXT');
+  } catch (e) {
+    console.error(e); R.book = keep; toast('匯出失敗：' + e.message, 4000);
+  } finally { txtBusy = false; }
+}
+
+/* ================= 編輯書籍資訊：換封面、改書名作者 =================
+   修改只存在書櫃紀錄（books），原本的書檔不動；開書和匯出時才把修改套進記憶體裡的書檔。
+   章節順序不變，所以劃線、書籤、進度都不受影響。 */
+const editedOf = b => !!(b && (b.coverEdited || b.metaEdited));
+async function loadBookZip(file, b, forExport) {
+  const zip = await JSZip.loadAsync(file);
+  if (editedOf(b)) { try { await applyEdits(zip, b, forExport); } catch (e) { console.warn(e); if (forExport) throw e; } }
+  return zip;
+}
+const xmlOut = doc => '<?xml version="1.0" encoding="utf-8"?>\n' + new XMLSerializer().serializeToString(doc).replace(/^\s*<\?xml[^>]*\?>\s*/, '');
+function relPath(from, to) {
+  const a = dirOf(from).split('/').filter(Boolean), t = to.split('/'); let i = 0;
+  while (i < a.length && i < t.length - 1 && a[i] === t[i]) i++;
+  return '../'.repeat(a.length - i) + t.slice(i).map(encodeURIComponent).join('/');
+}
+async function blobImage(blob) {
+  const u = URL.createObjectURL(blob), im = new Image();
+  try { await new Promise((ok, no) => { im.onload = ok; im.onerror = () => no(new Error('這張圖片無法讀取，請改用 JPG 或 PNG')); im.src = u; }); return im; }
+  finally { setTimeout(() => URL.revokeObjectURL(u), 1000); }
+}
+const canvasBlob = (c, type, q) => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('圖片處理失敗')), type, q));
+async function applyEdits(zip, b, forExport) {
+  const pkg = await parsePackage(zip);
+  const opfFile = zfile(zip, pkg.opfPath), opf = parseXML(decodeText(await opfFile.async('uint8array')));
+  if (!opf) throw new Error('書檔的資訊檔格式有誤，無法套用修改');
+  const O = NS.opf, metaEl = tagsNS(opf, O, 'metadata')[0], manEl = tagsNS(opf, O, 'manifest')[0], spineEl = tagsNS(opf, O, 'spine')[0];
+  if (!metaEl || !manEl || !spineEl) throw new Error('書檔的資訊檔不完整，無法套用修改');
+  const make = (tag, attrs) => { const e = opf.createElementNS(O, (manEl.prefix ? manEl.prefix + ':' : '') + tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  const metas = () => tagsNS(opf, O, 'meta');
+
+  if (b.metaEdited) {
+    const dcNew = (n, text) => { const e = opf.createElementNS(NS.dc, 'dc:' + n); e.textContent = text; return e; };
+    const ti = tagsNS(opf, NS.dc, 'title')[0];
+    if (ti) ti.textContent = b.title; else metaEl.appendChild(dcNew('title', b.title));
+    for (const m of metas()) if (m.getAttribute('name') === 'calibre:title_sort') m.setAttribute('content', b.title);
+    if ((b.author || '') !== pkg.author) {
+      for (const c of tagsNS(opf, NS.dc, 'creator')) {
+        const id = c.getAttribute('id');
+        if (id) for (const m of metas()) if (m.getAttribute('refines') === '#' + id) m.remove();
+        c.remove();
+      }
+      for (const n of (b.author || '').split('、').map(x => x.trim()).filter(Boolean)) metaEl.appendChild(dcNew('creator', n));
+    }
+  }
+
+  if (b.coverEdited && b.cover) {
+    const im = await blobImage(b.cover), w = im.naturalWidth, h = im.naturalHeight;
+    // 開頭「只有一張圖、沒有文字」的頁面就是封面頁
+    const pages = [];
+    for (const sp of pkg.spine.slice(0, 3)) {
+      const f = zfile(zip, sp.path); if (!f) continue;
+      const doc = parseXML(fixEntities(decodeText(await f.async('uint8array'))), 'application/xhtml+xml'); if (!doc) continue;
+      const body = doc.getElementsByTagNameNS(NS.xhtml, 'body')[0]; if (!body || body.textContent.trim()) continue;
+      const ims = Array.from(body.getElementsByTagName('*')).filter(e => e.localName === 'img' || e.localName === 'image'); if (ims.length !== 1) continue;
+      const el = ims[0], href = el.localName === 'img' ? el.getAttribute('src') : el.getAttributeNS(NS.xlink, 'href') || el.getAttribute('href');
+      if (href) pages.push({ f, doc, el, path: sp.path, src: resolvePath(sp.path, href), first: sp === pkg.spine[0] });
+    }
+    const same = (x, y) => !!x && !!y && x.toLowerCase() === y.toLowerCase();
+    const coverPages = pages.filter(p => same(p.src, pkg.coverPath) || (p.first && (!pkg.coverPath || /cover|titlepage/i.test(p.path + ' ' + p.src))));
+    const oldPath = pkg.coverPath || (coverPages[0] && coverPages[0].src) || '';
+    const oldItem = [...pkg.manifest.values()].find(m => same(m.href, oldPath));
+    const isJpg = oldItem && /jpe?g/i.test(oldItem.type), isPng = oldItem && /png/i.test(oldItem.type);
+    let path, itemId;
+    if (isJpg || isPng) { // 直接換掉同一個檔案，格式跟著原本的走
+      const zf = zfile(zip, oldPath); path = zf ? zf.name : oldPath; itemId = oldItem.id;
+      let data = b.cover;
+      if (isPng || b.cover.type !== 'image/jpeg') {
+        const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0);
+        data = await canvasBlob(c, isPng ? 'image/png' : 'image/jpeg', .92);
+      }
+      zip.file(path, await data.arrayBuffer(), { createFolders: false });
+    } else { // 沒有封面，或封面是其他格式：加一個新檔
+      path = dirOf(pkg.opfPath) + 'readays-cover.jpg'; itemId = 'readays-cover';
+      zip.file(path, await b.cover.arrayBuffer(), { createFolders: false });
+      manEl.appendChild(make('item', { id: itemId, href: 'readays-cover.jpg', 'media-type': 'image/jpeg' }));
+    }
+    // 封面標記：EPUB 2 和 EPUB 3 的寫法都補上，各家閱讀器才認得
+    const v3 = parseFloat(opf.documentElement.getAttribute('version')) >= 3;
+    for (const it of tagsNS(opf, O, 'item')) {
+      const ps = (it.getAttribute('properties') || '').split(/\s+/).filter(x => x && x !== 'cover-image');
+      if (v3 && it.getAttribute('id') === itemId) ps.push('cover-image');
+      if (ps.length) it.setAttribute('properties', ps.join(' ')); else it.removeAttribute('properties');
+    }
+    const cms = metas().filter(m => m.getAttribute('name') === 'cover'); cms.slice(1).forEach(m => m.remove());
+    if (cms[0]) cms[0].setAttribute('content', itemId); else metaEl.appendChild(make('meta', { name: 'cover', content: itemId }));
+    // 封面頁：指到新圖、修正比例，避免被拉寬或壓扁
+    for (const p of coverPages) {
+      const ref = relPath(p.path, path);
+      if (p.el.localName === 'image') {
+        p.el.removeAttribute('href'); p.el.setAttributeNS(NS.xlink, 'xlink:href', ref);
+        p.el.setAttribute('width', w); p.el.setAttribute('height', h); p.el.removeAttribute('x'); p.el.removeAttribute('y');
+        const svg = p.el.closest('svg'); if (svg) { svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); }
+      } else {
+        p.el.setAttribute('src', ref); p.el.removeAttribute('srcset');
+        if (/^\d+(px)?$/.test(p.el.getAttribute('width') || '') && p.el.hasAttribute('height')) p.el.setAttribute('height', Math.round(parseInt(p.el.getAttribute('width'), 10) * h / w));
+      }
+      zip.file(p.f.name, xmlOut(p.doc), { createFolders: false });
+    }
+    // 原本完全沒有封面頁的書，匯出時補一頁（在讀日子裡閱讀時不補，章節位置才不會跑掉）
+    if (forExport && !coverPages.length && !pkg.coverPath) {
+      const pg = dirOf(pkg.opfPath) + 'readays-cover.xhtml';
+      zip.file(pg, `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml"><head><title>封面</title><style type="text/css">body{margin:0;text-align:center}img{max-width:100%;max-height:100%}</style></head><body><div><img src="${relPath(pg, path)}" alt="封面"/></div></body></html>`, { createFolders: false });
+      manEl.appendChild(make('item', { id: 'readays-cover-page', href: 'readays-cover.xhtml', 'media-type': 'application/xhtml+xml' }));
+      spineEl.insertBefore(make('itemref', { idref: 'readays-cover-page' }), spineEl.firstChild);
+    }
+  }
+  zip.file(opfFile.name, xmlOut(opf), { createFolders: false });
+}
+async function exportEpub(b) {
+  const file = await DB.get('files', b.id); if (!file) { toast('找不到書檔，請重新匯入'); return; }
+  try {
+    toast('準備 EPUB…', 60000);
+    const zip = await loadBookZip(file, b, true);
+    const out = new JSZip();
+    out.file('mimetype', 'application/epub+zip', { compression: 'STORE', createFolders: false });
+    for (const n of Object.keys(zip.files)) { const f = zip.files[n]; if (!f.dir && n !== 'mimetype') out.file(n, await f.async('uint8array'), { date: f.date, binary: true, createFolders: false }); }
+    const blob = await out.generateAsync({ type: 'blob', mimeType: 'application/epub+zip', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+    $('#toast').classList.remove('on');
+    if (await download(`${cv(b.title)}.epub`, blob, 'application/epub+zip')) toast('已匯出 EPUB', 2600);
+  } catch (e) { console.error(e); toast('匯出失敗：' + e.message, 4000); }
+}
+/* 找白邊：只有「白邊旁邊整排都是圖」才裁，白底設計的封面不會被裁到文字 */
+function findMargins(cv0) {
+  const k = Math.min(1, 500 / Math.max(cv0.width, cv0.height)), w = Math.max(1, Math.round(cv0.width * k)), h = Math.max(1, Math.round(cv0.height * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(cv0, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data, ink = (x, y) => { const i = (y * w + x) * 4; return Math.min(d[i], d[i + 1], d[i + 2]) < 238; };
+  const col = (x, a, z) => { let n = 0; for (let y = a; y < z; y++) n += ink(x, y); return n / (z - a); };
+  const row = (y, a, z) => { let n = 0; for (let x = a; x < z; x++) n += ink(x, y); return n / (z - a); };
+  let L = 0, R0 = w, T = 0, B = h;
+  while (L < w && col(L, 0, h) < .01) L++;
+  if (L === w) return { x: 0, y: 0, w: 1, h: 1 };
+  while (col(R0 - 1, 0, h) < .01) R0--;
+  while (row(T, 0, w) < .01) T++;
+  while (row(B - 1, 0, w) < .01) B--;
+  const pad = 1, solid = v => v > .6; // 往內多吃 1 點，去掉縮圖造成的淡邊
+  const l = L && solid(col(Math.min(L + 2, w - 1), T, B)) ? L + pad : 0, r = R0 < w && solid(col(Math.max(R0 - 3, 0), T, B)) ? R0 - pad : w;
+  const t = T && solid(row(Math.min(T + 2, h - 1), L, R0)) ? T + pad : 0, bt = B < h && solid(row(Math.max(B - 3, 0), L, R0)) ? B - pad : h;
+  if (r - l < w * .15 || bt - t < h * .15) return { x: 0, y: 0, w: 1, h: 1 };
+  return { x: l / w, y: t / h, w: (r - l) / w, h: (bt - t) / h };
+}
+async function editDialog(b) {
+  const t0 = cv(b.title), a0 = cv(b.author || '');
+  let src = null, box = null, restored; // src：新選的圖；restored：按「還原原本封面」後的封面（null 代表原書沒有封面）
+  openModal(`<div class="mbox edit" role="dialog" aria-modal="true" aria-label="編輯書籍資訊"><h3>編輯書籍資訊</h3>
+    <div class="ed-top"><div id="edPrev">${coverHTML(b)}</div><div>
+      <label class="ed-f">書名<input id="edTitle" type="text" autocomplete="off" value="${esc(t0)}"></label>
+      <label class="ed-f">作者<input id="edAuthor" type="text" autocomplete="off" placeholder="多位作者用「、」分開" value="${esc(a0)}"></label>
+      <div class="ed-btns"><button class="btn" id="edPick"><svg class="i"><use href="#i-image"/></svg>換封面</button><button class="btn" id="edRestore"${b.coverEdited ? '' : ' hidden'}>還原原本封面</button></div>
+      <input type="file" id="edFile" accept="image/*" hidden></div></div>
+    <div class="ed-crop" id="edCrop" hidden><p class="ed-hint">拖曳四個角調整範圍，拖中間可以移動。</p>
+      <div class="ed-stage" id="edStage"><div class="ed-box" id="edBox"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div>
+      <div class="ed-btns"><button class="btn" id="edAuto">自動裁白邊</button><button class="btn" id="edFull">用整張圖片</button></div></div>
+    <div class="acts"><button class="btn" data-x>取消</button><button class="btn" id="edExport">儲存並匯出 EPUB</button><button class="btn primary" id="edSave">儲存</button></div></div>`, 'edit');
+  const boxEl = $('#edBox'), stage = $('#edStage');
+  const cut = max => {
+    const x = Math.round(box.x * src.width), y = Math.round(box.y * src.height), w = Math.max(1, Math.round(box.w * src.width)), h = Math.max(1, Math.round(box.h * src.height));
+    const k = Math.min(1, max / h, max / w), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, x, y, w, h, 0, 0, c.width, c.height); return c;
+  };
+  const draw = () => {
+    boxEl.style.cssText = `left:${box.x * 100}%;top:${box.y * 100}%;width:${box.w * 100}%;height:${box.h * 100}%`;
+    const d = document.createElement('div'); d.className = 'cover'; d.appendChild(cut(480)); $('#edPrev').replaceChildren(d);
+  };
+  const pick = async f => {
+    if (!f) return;
+    try {
+      const im = await blobImage(f); if (!$('#edBox') || $('#edBox') !== boxEl) return;
+      const k = Math.min(1, 3000 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      if (src) src.remove(); src = c; restored = undefined; stage.prepend(c);
+      box = findMargins(c); $('#edCrop').hidden = false; $('#edRestore').hidden = false; draw();
+    } catch (e) { toast(e.message, 3500); }
+  };
+  $('#edPick').onclick = () => $('#edFile').click();
+  $('#edFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; pick(f); };
+  const dlg = $('.mbox.edit');
+  dlg.addEventListener('drop', e => { const f = Array.from(e.dataTransfer.files || []).find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); e.stopPropagation(); document.body.classList.remove('dragging'); pick(f); } });
+  $('#edAuto').onclick = () => { box = findMargins(src); draw(); if (box.w === 1 && box.h === 1) toast('這張圖沒有需要裁掉的白邊'); };
+  $('#edFull').onclick = () => { box = { x: 0, y: 0, w: 1, h: 1 }; draw(); };
+  $('#edRestore').onclick = async () => {
+    try {
+      let cover = null; const file = await DB.get('files', b.id);
+      if (file) { const zip = await JSZip.loadAsync(file), pkg = await parsePackage(zip), cf = zfile(zip, pkg.coverPath); if (cf) cover = new Blob([await cf.async('arraybuffer')], { type: pkg.coverType || 'image/jpeg' }); }
+      if ($('#edBox') !== boxEl) return;
+      if (src) { src.remove(); src = null; } restored = cover; $('#edCrop').hidden = true; $('#edRestore').hidden = true;
+      $('#edPrev').innerHTML = coverHTML({ ...b, cover });
+    } catch (e) { toast('還原失敗：' + e.message, 3500); }
+  };
+  let drag = null;
+  boxEl.addEventListener('pointerdown', e => { e.preventDefault(); const r = stage.getBoundingClientRect(); drag = { id: e.pointerId, h: e.target.dataset.h || '', x: e.clientX, y: e.clientY, W: r.width, H: r.height, b: { ...box } }; boxEl.setPointerCapture(e.pointerId); });
+  boxEl.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = (e.clientX - drag.x) / drag.W, dy = (e.clientY - drag.y) / drag.H, o = drag.b, m = .1, lim = (v, a, z) => Math.max(a, Math.min(z, v));
+    if (!drag.h) box = { ...o, x: lim(o.x + dx, 0, 1 - o.w), y: lim(o.y + dy, 0, 1 - o.h) };
+    else {
+      let l = o.x, r = o.x + o.w, t = o.y, bt = o.y + o.h;
+      if (drag.h.includes('w')) l = lim(l + dx, 0, r - m); else r = lim(r + dx, l + m, 1);
+      if (drag.h.includes('n')) t = lim(t + dy, 0, bt - m); else bt = lim(bt + dy, t + m, 1);
+      box = { x: l, y: t, w: r - l, h: bt - t };
+    }
+    draw();
+  });
+  const end = () => { drag = null; }; boxEl.addEventListener('pointerup', end); boxEl.addEventListener('pointercancel', end);
+  const save = async () => {
+    const title = $('#edTitle').value.trim(), author = $('#edAuthor').value.trim();
+    if (!title) { toast('書名不能空白'); $('#edTitle').focus(); return null; }
+    try {
+      const rec = await DB.get('books', b.id); if (!rec) throw new Error('書櫃裡找不到這本書');
+      if (title !== t0 || author !== a0) { rec.title = title; rec.author = author; rec.metaEdited = true; }
+      if (src) { rec.cover = await canvasBlob(cut(2400), 'image/jpeg', .92); rec.coverEdited = true; }
+      else if (restored !== undefined) { rec.cover = restored; rec.coverEdited = false; }
+      await DB.put('books', rec); closeModal(); await renderLibrary(); return rec;
+    } catch (e) { console.error(e); toast('儲存失敗：' + e.message, 4000); return null; }
+  };
+  $('#edSave').onclick = async () => { if (await save()) toast('已儲存'); };
+  $('#edExport').onclick = async () => { const rec = await save(); if (rec) exportEpub(rec); };
+}
+/* 備份用：把改過的書名、作者、封面一起帶走 */
+const blobToURL = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(b); });
+function urlToBlob(u) { const m = /^data:(image\/[\w.+-]+);base64,(.+)$/.exec(u || ''); if (!m) return null; const s = atob(m[2]), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: m[1] }); }
+async function packEdits(b) { return editedOf(b) ? { ...(b.metaEdited ? { title: b.title, author: b.author || '' } : {}), ...(b.coverEdited && b.cover ? { cover: await blobToURL(b.cover) } : {}) } : undefined; }
+function unpackEdits(rec, ed) {
+  if (!ed) return;
+  if (ed.title) { rec.title = ed.title; rec.author = ed.author || ''; rec.metaEdited = true; }
+  const c = urlToBlob(ed.cover); if (c) { rec.cover = c; rec.coverEdited = true; }
+}
+
 /* 書本「⋯」選單 */
 const cardMenu = document.createElement('div'); cardMenu.id = 'cardMenu'; cardMenu.hidden = true; document.body.appendChild(cardMenu);
 async function openCardMenu(btn, b, pos) {
@@ -1238,12 +1608,16 @@ async function openCardMenu(btn, b, pos) {
   cardMenu.innerHTML = `<div class="cm-title">${esc(cv(b.title))}</div>
     <button data-m="open"><svg class="i"><use href="#i-book"/></svg>${b.lastOpened ? '繼續閱讀' : '開始閱讀'}</button>
     <button data-m="finish"><svg class="i"><use href="#i-check"/></svg>${b.finished ? '改回未讀完' : '標示為讀完'}</button>
+    <button data-m="edit"><svg class="i"><use href="#i-pen"/></svg>編輯書籍資訊（換封面）</button>
     <hr><div class="cm-sub">劃線 ${n} 段${notes ? `・筆記 ${notes} 則` : ''}</div>
     <button data-m="md"${dis}><svg class="i"><use href="#i-download"/></svg>匯出劃線（Markdown）</button>
     <button data-m="txt"${dis}><svg class="i"><use href="#i-download"/></svg>匯出劃線（純文字）</button>
     <button data-m="copy"${dis}><svg class="i"><use href="#i-copy"/></svg>複製全部劃線</button>
-    <hr><button data-m="epub"><svg class="i"><use href="#i-convert"/></svg>匯出繁體版 EPUB</button>
+    <hr>${editedOf(b) ? '<button data-m="epub0"><svg class="i"><use href="#i-download"/></svg>匯出 EPUB（含修改）</button>' : ''}
+    <button data-m="epub"><svg class="i"><use href="#i-convert"/></svg>匯出繁體版 EPUB</button>
     <button data-m="pdf"><svg class="i"><use href="#i-download"/></svg>匯出 PDF</button>
+    <button data-m="text"><svg class="i"><use href="#i-download"/></svg>匯出 TXT（純文字，適合報讀）</button>
+    <button data-m="html"><svg class="i"><use href="#i-download"/></svg>匯出 HTML（可按標題跳章，適合報讀）</button>
     <hr><button data-m="del" class="danger"><svg class="i"><use href="#i-x"/></svg>從書櫃移除</button>`;
   cardMenu.hidden = false;
   const mw = cardMenu.offsetWidth, mh = cardMenu.offsetHeight;
@@ -1259,6 +1633,10 @@ async function openCardMenu(btn, b, pos) {
     else if (k === 'md' || k === 'txt' || k === 'copy') exportBookNotes(b, k, hs);
     else if (k === 'epub') exportTradEpub(b);
     else if (k === 'pdf') pdfDialog(b);
+    else if (k === 'text') exportTxt(b);
+    else if (k === 'edit') editDialog(b);
+    else if (k === 'epub0') exportEpub(b);
+    else if (k === 'html') exportHtml(b);
     else removeBook(b);
   };
 }
@@ -1368,7 +1746,7 @@ async function importFiles(files) {
         if (pkg.coverPath) { const cf = zfile(zip, pkg.coverPath); if (cf) cover = new Blob([await cf.async('arraybuffer')], { type: pkg.coverType || 'image/jpeg' }); }
         rec = { id, title: pkg.title || f.name.replace(/\.epub$/i, ''), author: pkg.author, cover, added: Date.now(), lastOpened: 0, percent: 0, loc: null };
         const pend = await DB.get('kv', 'pending:' + id);
-        if (pend) { rec.loc = pend.loc; rec.percent = pend.percent || 0; rec.lastOpened = pend.lastOpened || 0; rec.finished = pend.finished || 0; await DB.del('kv', 'pending:' + id); }
+        if (pend) { rec.loc = pend.loc; rec.percent = pend.percent || 0; rec.lastOpened = pend.lastOpened || 0; rec.finished = pend.finished || 0; unpackEdits(rec, pend.edits); await DB.del('kv', 'pending:' + id); }
         await DB.put('files', f, id); await DB.put('books', rec);
       }
       last = id; n++;
@@ -1387,7 +1765,7 @@ async function openBook(id) {
   $('#library').hidden = true; $('#reader').hidden = false; document.title = cv(rec.title) + '｜讀日子';
   content.innerHTML = ''; setLoading(true, '開啟中…');
   try {
-    const zip = await JSZip.loadAsync(file);
+    const zip = await loadBookZip(file, rec);
     const pkg = await parsePackage(zip);
     const toc = await parseToc(zip, pkg);
     const pathIndex = new Map(pkg.spine.map((s, i) => [s.path, i]));
@@ -2262,6 +2640,8 @@ function syncSettingsUI() {
 $$('[data-set]').forEach(inp => {
   inp.addEventListener('input', () => { const k = inp.dataset.set; S[k] = +inp.value; $(`[data-val="${k}"]`).textContent = fmtVal(k, S[k]); applyLook(); saveSettings(); liveRelayout(); });
 });
+$('#btnHtml').onclick = () => { if (!R.book) { toast('請先打開一本書，或在書櫃點書本的「⋯」選單匯出', 3200); return; } closeSettings(); exportHtml(R.book.rec); };
+$('#btnTxt').onclick = () => { if (!R.book) { toast('請先打開一本書，或在書櫃點書本的「⋯」選單匯出', 3200); return; } closeSettings(); exportTxt(R.book.rec); };
 $('#btnPdf').onclick = () => { if (!R.book) { toast('請先打開一本書，或在書櫃點書本的「⋯」選單匯出', 3200); return; } closeSettings(); pdfDialog(R.book.rec); };
 $('#btnLibSettings').addEventListener('click', () => { $('#pdfRow').hidden = true; }, true);
 $('#btnSettings').addEventListener('click', () => { $('#pdfRow').hidden = false; }, true);
@@ -2592,7 +2972,7 @@ addEventListener('resize', () => { if (!vEl.hidden) { if (Math.abs(V.s - V.fit) 
 let modalAt = 0;
 function openModal(html, cls = '') { modalAt = Date.now(); const m = $('#modal'); m.className = cls; m.innerHTML = html; m.hidden = false; }
 function closeModal() { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; }
-$('#modal').addEventListener('click', e => { if (Date.now() - modalAt < 450) return; if (e.target.id === 'modal' || e.target.closest('[data-x]') || $('#modal').classList.contains('img')) closeModal(); });
+$('#modal').addEventListener('click', e => { if (Date.now() - modalAt < 450) return; if (e.target.id === 'modal' && e.target.classList.contains('edit')) return; /* 編輯中點到外面不關閉，避免白改 */ if (e.target.id === 'modal' || e.target.closest('[data-x]') || $('#modal').classList.contains('img')) closeModal(); });
 
 /* 按鈕 */
 $('#btnBack').onclick = closeBook;
@@ -2621,9 +3001,9 @@ document.addEventListener('drop', e => { e.preventDefault(); document.body.class
 
 /* 備份 */
 $('#btnBackup').onclick = async () => {
-  const books = await DB.all('books'), annos = {};
-  for (const b of books) { const a = await DB.get('annos', b.id); if (a) annos[b.id] = a; }
-  const data = { app: 'epub-reader', version: 1, exported: Date.now(), settings: S, books: books.map(b => ({ id: b.id, title: b.title, author: b.author, loc: b.loc, percent: b.percent, lastOpened: b.lastOpened, finished: b.finished || 0 })), annos };
+  const books = await DB.all('books'), annos = {}, edits = {};
+  for (const b of books) { const a = await DB.get('annos', b.id); if (a) annos[b.id] = a; edits[b.id] = await packEdits(b); }
+  const data = { app: 'epub-reader', version: 1, exported: Date.now(), settings: S, books: books.map(b => ({ id: b.id, title: b.title, author: b.author, loc: b.loc, percent: b.percent, lastOpened: b.lastOpened, finished: b.finished || 0, edits: edits[b.id] })), annos };
   const d = new Date(); download(`讀日子備份-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.json`, JSON.stringify(data, null, 1), 'application/json');
 };
 $('#btnRestore').onclick = () => $('#restoreInput').click();
@@ -2634,7 +3014,7 @@ $('#restoreInput').addEventListener('change', async e => {
     if (!confirm(`要還原 ${data.books.length} 本書的進度、劃線與書籤嗎？\n（已在書櫃的書會被備份內容覆蓋；不在書櫃的書，之後匯入同一個 EPUB 檔就會自動套用）`)) return;
     for (const b of data.books) {
       const rec = await DB.get('books', b.id);
-      if (rec) { rec.loc = b.loc; rec.percent = b.percent; rec.lastOpened = b.lastOpened; rec.finished = b.finished || 0; await DB.put('books', rec); }
+      if (rec) { rec.loc = b.loc; rec.percent = b.percent; rec.lastOpened = b.lastOpened; rec.finished = b.finished || 0; unpackEdits(rec, b.edits); await DB.put('books', rec); }
       else await DB.put('kv', b, 'pending:' + b.id);
       if (data.annos[b.id]) await DB.put('annos', data.annos[b.id], b.id);
     }
