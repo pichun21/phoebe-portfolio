@@ -231,7 +231,7 @@ button{font:inherit;color:inherit}
 .arc .lab small{font-family:var(--sans);font-size:10px;letter-spacing:.2em;color:var(--soft)}
 .arc .tick{position:absolute;left:50%;top:calc(86% + 64px);transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:8px solid #9b8d7e}
 /* year booklet */
-.ybk{width:min(30vw,210px);aspect-ratio:3/4;margin-left:calc(min(30vw,210px)/-2);margin-top:calc(min(30vw,210px)*-.66);border-radius:6px 12px 12px 6px;position:relative;background:#fff;
+.ybk{width:min(30vw,210px,23vh);aspect-ratio:3/4;margin-left:calc(min(30vw,210px,23vh)/-2);margin-top:calc(min(30vw,210px,23vh)*-.66);border-radius:6px 12px 12px 6px;position:relative;background:#fff;
   box-shadow:-6px 0 0 var(--yc),0 18px 40px -12px rgba(60,40,30,.35);overflow:hidden;cursor:pointer}
 .ybk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ybk::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.2),transparent 40%,rgba(0,0,0,.25))}
@@ -274,7 +274,7 @@ button{font:inherit;color:inherit}
 .tl-nav{position:absolute;bottom:34px;left:0;right:0;display:flex;justify-content:center;gap:14px;z-index:5}
 .tl-nav button{border:1px solid rgba(90,70,50,.15);background:rgba(255,255,255,.7);width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:15px}
 /* photo cards */
-.pcard{width:min(36vw,250px);margin-left:calc(min(36vw,250px)/-2);margin-top:calc(min(36vw,250px)*-.62);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 22px 44px -14px rgba(60,40,30,.4);cursor:pointer;border:5px solid #fff}
+.pcard{width:min(36vw,250px,25vh);margin-left:calc(min(36vw,250px,25vh)/-2);margin-top:calc(min(36vw,250px,25vh)*-.62);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 22px 44px -14px rgba(60,40,30,.4);cursor:pointer;border:5px solid #fff}
 .pcard img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:9px}
 .pc-acts{position:absolute;bottom:34px;left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:6}
 .pc-cap{position:absolute;top:128px;left:0;right:0;text-align:center;z-index:5;padding:0 20px}
@@ -284,7 +284,7 @@ button{font:inherit;color:inherit}
 #lvDay .lab{display:none}#lvDay .tick{top:calc(86% - 10px)}
 #lvDay .pc-cap{top:auto;bottom:96px}
 .tl-empty{font-family:var(--sans);color:var(--soft);font-size:12px;letter-spacing:.25em}
-@media (max-width:600px){.ybk{width:44vw;margin-left:-22vw;margin-top:-29vw}.pcard{width:56vw;margin-left:-28vw;margin-top:-35vw}.pc-cap{bottom:90px}}
+@media (max-width:600px){.ybk{width:min(44vw,26vh);margin-left:calc(min(44vw,26vh)/-2);margin-top:calc(min(44vw,26vh)*-.66)}.pcard{width:min(56vw,30vh);margin-left:calc(min(56vw,30vh)/-2);margin-top:calc(min(56vw,30vh)*-.62)}.pc-cap{bottom:90px}}
 
 /* ---------- free layout ---------- */
 .free{position:absolute;inset:0;overflow:hidden}
