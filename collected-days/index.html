@@ -515,7 +515,7 @@ body.reading #credit{display:none}
 .abk .tt.nm-l{font-size:clamp(12px,1.5vw,15px)}.abk .tt.nm-xl{font-size:clamp(11px,1.3vw,13px)}
 .face.coverface .jt b.nm-l{font-size:calc(var(--w)*.016)}.face.coverface .jt b.nm-xl{font-size:calc(var(--w)*.014)}
 .face.coverface .tt.nm-l{font-size:calc(var(--w)*.027)}.face.coverface .tt.nm-xl{font-size:calc(var(--w)*.022)}
-#ordGrid{overflow-x:hidden}.ordc{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.ordc.drag{opacity:.3}.ordc.tgt{box-shadow:0 0 0 2.5px #b0855a}.ordghost{position:fixed;z-index:3000;pointer-events:none;width:84px;opacity:.9;transform:rotate(-3deg);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+#ordGrid{overflow-x:hidden}.ordc{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.ordc{position:relative}.ock{position:absolute;left:9px;top:9px;width:22px;height:22px;border-radius:50%;background:rgba(255,253,249,.9);box-shadow:0 0 0 1.5px rgba(61,52,44,.5);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;z-index:2}.ordc.chk .ock{background:#3d342c;box-shadow:none}.ordc.chk{box-shadow:0 0 0 2px #3d342c}.ordc.drag{opacity:.3}.ordc.tgt{box-shadow:0 0 0 2.5px #b0855a}.ordghost{position:fixed;z-index:3000;pointer-events:none;width:84px;opacity:.9;transform:rotate(-3deg);box-shadow:0 10px 24px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
@@ -588,9 +588,9 @@ body.reading #credit{display:none}
 <!-- album modal -->
 <div class="mask" id="mOrder"><div class="modal" style="width:min(640px,100%)">
   <h3>頁面順序</h3><div class="sub">drag to reorder</div>
-  <p class="note-s" id="ordHint">拖曳頁面可移到新位置（手機請長按再拖）・點兩頁可直接對調</p>
+  <p class="note-s" id="ordHint"></p>
   <div id="ordGrid"></div>
-  <div class="row"><button class="pill" id="ordReset">依日期重排</button><button class="pill dark" data-close>完成</button></div>
+  <div class="row"><button class="pill" id="ordClr" style="display:none"></button><button class="pill" id="ordReset">依日期重排</button><button class="pill dark" data-close>完成</button></div>
 </div></div>
 <div class="mask" id="mAlbum"><div class="modal">
   <h3 id="aTitle">新的相冊</h3><div class="sub">a new volume</div>
@@ -1981,13 +1981,14 @@ function orderedEntries(cid){
   loose.forEach(e=>{let at=out.length;for(let i=out.length-1;i>=0;i--){if((out[i].date||'')<=(e.date||'')){at=i+1;break}if(i===0)at=0}out.splice(at,0,e)});
   return out;
 }
-const ORD={cid:null,pick:null};
-function openOrder(cid){ORD.cid=cid;ORD.pick=null;renderOrder();hide('mAlbum');show('mOrder')}
+const ORD={cid:null,pick:null,sel:new Set()};
+function openOrder(cid){ORD.cid=cid;ORD.pick=null;ORD.sel=new Set();renderOrder();hide('mAlbum');show('mOrder')}
 function renderOrder(){const es=entriesOf(ORD.cid);
-  $('ordGrid').innerHTML=es.map((e,i)=>`<button class="ordc${ORD.pick===e.id?' on':''}" data-oid="${e.id}"><i style="background-image:url('${e.img||''}')"></i><b>${String(i+1).padStart(2,'0')}</b><span>${(e.date||'').slice(5).replace('-','/')}</span></button>`).join('');
-  $('ordHint').textContent=ORD.pick?'再點另一頁，兩頁就會對調':'拖曳頁面可移到新位置（手機請長按再拖）・點兩頁可直接對調'}
+  $('ordGrid').innerHTML=es.map((e,i)=>`<button class="ordc${ORD.pick===e.id?' on':''}${ORD.sel.has(e.id)?' chk':''}" data-oid="${e.id}"><span class="ock" data-ock="${e.id}">${ORD.sel.has(e.id)?'✓':''}</span><i style="background-image:url('${e.img||''}')"></i><b>${String(i+1).padStart(2,'0')}</b><span>${(e.date||'').slice(5).replace('-','/')}</span></button>`).join('');
+  $('ordClr').style.display=ORD.sel.size?'':'none';$('ordClr').textContent=`取消勾選（${ORD.sel.size}）`;
+  $('ordHint').textContent=ORD.sel.size?`已勾選 ${ORD.sel.size} 頁，拖曳其中一頁就會一起移動`:ORD.pick?'再點另一頁，兩頁就會對調':'拖曳頁面可移到新位置（手機請長按再拖）・點兩頁可直接對調・點左上角圓圈可勾選多頁一起拖'}
 (()=>{const G=$('ordGrid');let d=null;
-  const act=()=>{if(!d||d.on)return;d.on=true;d.c.classList.add('drag');d.g=d.c.cloneNode(true);d.g.className='ordc ordghost';d.g.style.left=d.sx-42+'px';d.g.style.top=d.sy-60+'px';document.body.appendChild(d.g);if(navigator.vibrate)navigator.vibrate(15)};
+  const act=()=>{if(!d||d.on)return;d.on=true;d.c.classList.add('drag');if(ORD.sel.has(d.id))G.querySelectorAll('.ordc.chk').forEach(x=>x.classList.add('drag'));d.g=d.c.cloneNode(true);d.g.className='ordc ordghost';d.g.style.left=d.sx-42+'px';d.g.style.top=d.sy-60+'px';document.body.appendChild(d.g);if(navigator.vibrate)navigator.vibrate(15)};
   G.addEventListener('pointerdown',e=>{const c=e.target.closest('[data-oid]');if(!c)return;d={c,id:c.dataset.oid,sx:e.clientX,sy:e.clientY,on:false,touch:e.pointerType!=='mouse'};if(d.touch)d.tm=setTimeout(act,300)});
   G.addEventListener('touchmove',e=>{if(d&&d.on)e.preventDefault()},{passive:false});
   addEventListener('pointercancel',()=>{if(d&&!d.on){clearTimeout(d.tm);d=null}});
@@ -1995,15 +1996,18 @@ function renderOrder(){const es=entriesOf(ORD.cid);
     e.preventDefault();d.g.style.left=e.clientX-42+'px';d.g.style.top=e.clientY-60+'px';G.querySelectorAll('.tgt').forEach(x=>x.classList.remove('tgt'));
     const t=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.closest&&x.closest('#ordGrid [data-oid]'));d.t=t?t.closest('[data-oid]'):null;if(d.t&&d.t!==d.c)d.t.classList.add('tgt');
     const gb=G.getBoundingClientRect();if(e.clientY<gb.top+30)G.scrollTop-=12;else if(e.clientY>gb.bottom-30)G.scrollTop+=12},{passive:false});
-  addEventListener('pointerup',async()=>{if(!d)return;const x=d;d=null;clearTimeout(x.tm);if(!x.on)return;x.g.remove();x.c.classList.remove('drag');G.querySelectorAll('.tgt').forEach(y=>y.classList.remove('tgt'));ORD.justDragged=Date.now();
-    if(!x.t||x.t===x.c)return;const es=entriesOf(ORD.cid);const from=es.findIndex(y=>y.id===x.id),to=es.findIndex(y=>y.id===x.t.dataset.oid);const [m]=es.splice(from,1);es.splice(to,0,m);es.forEach((y,i)=>y.ord=i*10);ORD.pick=null;await save();renderOrder();renderBook();update();toast('已移動')});
+  addEventListener('pointerup',async()=>{if(!d)return;const x=d;d=null;clearTimeout(x.tm);if(!x.on)return;x.g.remove();G.querySelectorAll('.drag').forEach(y=>y.classList.remove('drag'));G.querySelectorAll('.tgt').forEach(y=>y.classList.remove('tgt'));ORD.justDragged=Date.now();
+    if(!x.t||x.t===x.c)return;const es=entriesOf(ORD.cid);const tid=x.t.dataset.oid;
+    const mv=ORD.sel.has(x.id)?es.filter(y=>ORD.sel.has(y.id)):[es.find(y=>y.id===x.id)];if(mv.some(y=>y.id===tid))return;
+    const fromI=es.findIndex(y=>y.id===mv[0].id),toI0=es.findIndex(y=>y.id===tid);const rest=es.filter(y=>!mv.includes(y));let at=rest.findIndex(y=>y.id===tid);if(toI0>fromI)at++;rest.splice(at,0,...mv);es.length=0;es.push(...rest);es.forEach((y,i)=>y.ord=i*10);ORD.pick=null;await save();renderOrder();renderBook();update();toast(mv.length>1?`已移動 ${mv.length} 頁`:'已移動')});
 })();
-$('ordGrid').onclick=async e=>{if(ORD.justDragged&&Date.now()-ORD.justDragged<300)return;const b=e.target.closest('[data-oid]');if(!b)return;const id=b.dataset.oid;
+$('ordGrid').onclick=async e=>{if(ORD.justDragged&&Date.now()-ORD.justDragged<300)return;const ck=e.target.closest('[data-ock]');if(ck){const id=ck.dataset.ock;ORD.sel.has(id)?ORD.sel.delete(id):ORD.sel.add(id);ORD.pick=null;renderOrder();return}const b=e.target.closest('[data-oid]');if(!b)return;const id=b.dataset.oid;
   if(!ORD.pick){ORD.pick=id;renderOrder();return}
   if(ORD.pick===id){ORD.pick=null;renderOrder();return}
   const es=entriesOf(ORD.cid);es.forEach((x,i)=>x.ord=i*10);
   const a=es.find(x=>x.id===ORD.pick),c=es.find(x=>x.id===id);[a.ord,c.ord]=[c.ord,a.ord];
   ORD.pick=null;await save();renderOrder();renderBook();update();toast('已對調')};
+$('ordClr').onclick=()=>{ORD.sel.clear();renderOrder()};
 $('ordReset').onclick=async()=>{if(!await askConfirm('要把這本相冊的頁面順序恢復成依日期排列嗎？'))return;
   S.entries.forEach(e=>{if(e.cat===ORD.cid)delete e.ord});await save();renderOrder();renderBook();update();toast('已依日期排列')};
 $('aOrder').onclick=()=>{const id=$('aRelay').dataset.cid;if(id)openOrder(id)};
