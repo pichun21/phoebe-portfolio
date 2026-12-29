@@ -320,6 +320,8 @@ button{font:inherit;color:inherit}
 #fPage .free{overflow:visible}
 #fPage .fi{cursor:move}
 #fPage .fi.sel{outline:1.5px dashed #b0855a;outline-offset:3px}
+#fPage .gbox{position:absolute;outline:1.5px dashed #b0855a;outline-offset:4px;pointer-events:none;z-index:98}#fPage .gbox .hd{pointer-events:auto}
+.ly.drag{opacity:.35}.ly.ph{outline:1.5px dashed #b0855a;outline-offset:-2px}.ly .grip{cursor:grab;color:var(--soft);font-size:13px;padding:0 2px;touch-action:none}
 #fPage .fi.lk{pointer-events:none}
 #fPage .fi.lk.sel{outline-color:#9aa3ad}
 #fPage .fi.hid{opacity:.18;pointer-events:none}
@@ -1147,6 +1149,7 @@ async function seedItems(){
 }
 function openFree(items,cb){
   FE={items:JSON.parse(JSON.stringify(items||[])),sel:-1,editing:-1,cb,tpl:pTpl};
+  FE.gsel=null;FE.inner=null;FE.items.forEach((d,i)=>{if(d.t!=='deco'||!['booth','film'].includes(d.kind))return;const mem=FE.items.filter(o=>o.t==='photo'&&!o.g&&o.x+o.w/2>d.x&&o.x+o.w/2<d.x+d.w&&o.y+o.h/2>d.y&&o.y+o.h/2<d.y+d.h);if(mem.length<2)return;const g=d.g||('g'+i+Math.random().toString(36).slice(2,6));d.g=g;mem.forEach(o=>o.g=g)});
   {const ph=FE.items.findIndex(x=>x.t==='photo'&&!x.lk);FE.sel=ph>=0?ph:(FE.items.length?FE.items.length-1:-1)}HIST=[];FUT=[];
   const wide=innerWidth>1000;
   const tbH=wide?250:Math.min(innerHeight*.32,250);const PW=Math.min(innerWidth-(wide?520:28),(innerHeight-tbH-(wide?110:120))*PR,600);
@@ -1155,17 +1158,21 @@ function openFree(items,cb){
   $('fEd').classList.add('show');fRender();
 }
 function fRender(){
-  $('fFree').innerHTML=FE.items.map((it,k)=>itemHTML(it,k,true)).join('');
+  $('fFree').innerHTML=FE.items.map((it,k)=>itemHTML(it,k,true)).join('')+gboxHTML();
   $('fFree').querySelectorAll('.fi').forEach(el=>{const on=+el.dataset.k===FE.sel;el.classList.toggle('sel',on);el.querySelectorAll('.hd').forEach(h=>h.style.display=on?'':'none')});
+  if(FE.gsel)$('fFree').querySelectorAll('.fi').forEach(el=>{el.classList.remove('sel');el.querySelectorAll('.hd').forEach(h=>h.style.display='none')});
   fTools();fLayers();undoBtns();
 }
+function gMem(g){return FE.items.filter(o=>o.g===g)}
+function gBox(g){const m=gMem(g);const x=Math.min(...m.map(o=>o.x)),y=Math.min(...m.map(o=>o.y)),X=Math.max(...m.map(o=>o.x+o.w)),Y=Math.max(...m.map(o=>o.y+(o.h||6)));return{x,y,w:X-x,h:Y-y}}
+function gboxHTML(){if(!FE.gsel||!gMem(FE.gsel).length)return '';const b=gBox(FE.gsel);return `<div class="gbox" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%"><i class="hd rs" data-h="gs"></i></div>`}
 function fLayers(){
   let h=`<h4><span>圖層</span><span>${FE.items.length}</span></h4>`;
   if(!FE.items.length)h+='<div class="ly" style="cursor:default;color:var(--soft)">還沒有東西</div>';
   for(let k=FE.items.length-1;k>=0;k--){const it=FE.items[k];
     const th=it.t==='deco'?`<span class="th" style="background:${it.c||(it.kind==='film'?'#1f1b19':'#fff')};box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)"></span>`:it.t==='photo'?(it.src?`<span class="th" style="background-image:url(${it.src})"></span>`:`<span class="th">＋</span>`):`<span class="th">T</span>`;
     const nm=it.t==='deco'?({film:'底片',booth:'拍貼條',paper:'頁面底色',lmk:'角標',line:'細線',torn:'撕紙'}[it.kind]||'裝飾'):it.t==='photo'?`照片 ${FE.items.slice(0,k+1).filter(x=>x.t==='photo').length}`:esc((it.text||'').slice(0,12))||'文字';
-    h+=`<div class="ly ${k===FE.sel?'on':''} ${it.hid?'dim':''}" data-li="${k}">${th}<span class="nm">${nm}</span>
+    h+=`<div class="ly ${k===FE.sel||(FE.gsel&&it.g===FE.gsel)?'on':''} ${it.hid?'dim':''}" data-li="${k}"><span class="grip" data-grip="${k}">⋮⋮</span>${th}<span class="nm">${nm}${it.g?' ⛓':''}</span>
       <button class="${it.hid?'':'act'}" data-lh="${k}" title="${it.hid?'顯示':'隱藏'}">${ICO.eye}</button>
       <button class="${it.lk?'act':''}" data-ll="${k}" title="${it.lk?'解鎖':'鎖住'}">${ICO.lock}</button></div>`}
   $('fLyr').innerHTML=h;
@@ -1174,15 +1181,23 @@ $('fLyr').onclick=e=>{
   const l=e.target.closest('[data-ll]'),hb=e.target.closest('[data-lh]'),r=e.target.closest('[data-li]');
   if(l){snap();const it=FE.items[+l.dataset.ll];it.lk=!it.lk;toast(it.lk?'已鎖住，點選會穿過它':'已解鎖');fRender();return}
   if(hb){snap();const it=FE.items[+hb.dataset.lh];it.hid=!it.hid;fRender();return}
-  if(r){FE.sel=+r.dataset.li;fRender()}
+  if(r&&!e.target.closest('[data-grip]')){FE.sel=+r.dataset.li;FE.gsel=null;FE.inner=FE.items[FE.sel].g||null;fRender()}
 };
+(()=>{const L=$('fLyr');let d=null;
+  L.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-grip]');if(!g)return;e.preventDefault();const row=g.closest('.ly');d={from:+g.dataset.grip,row,rows:[...L.querySelectorAll('.ly[data-li]')],to:+g.dataset.grip};row.classList.add('drag');L.setPointerCapture(e.pointerId)});
+  L.addEventListener('pointermove',e=>{if(!d)return;let to=d.from;for(const r of d.rows){const b=r.getBoundingClientRect();r.classList.remove('ph');if(e.clientY>=b.top&&e.clientY<=b.bottom)to=+r.dataset.li}
+    d.to=to;const t=d.rows.find(r=>+r.dataset.li===to);if(t&&to!==d.from)t.classList.add('ph')});
+  const end=()=>{if(!d)return;const {from,to}=d;d.rows.forEach(r=>r.classList.remove('ph','drag'));d=null;if(to===from)return;snap();const it=FE.items.splice(from,1)[0];FE.items.splice(to,0,it);FE.sel=to;FE.gsel=null;fRender()};
+  L.addEventListener('pointerup',end);L.addEventListener('pointercancel',end)})();
 $('fLyTog').onclick=()=>$('fLyr').classList.toggle('open');
 function fTools(){
   const it=FE.items[FE.sel];
   let h=`<div class="r"><button class="pill dark" data-a="tpl">▦ 版型</button><button class="pill" data-a="auto">↻ 自動重排</button><button class="pill" data-a="addp">＋ 照片</button><button class="pill" data-a="addt">＋ 文字</button><button class="pill" data-a="type">Aa 印刷字</button>`;
   if(it)h+=`<button class="pill" data-a="cut">剪下</button><button class="pill" data-a="copy">複製</button>`;
   h+=`<button class="pill" data-a="paste" ${CLIP?'':'disabled style="opacity:.4"'}>貼上</button>`;
-  if(it)h+=`<button class="pill" data-a="up">上移</button><button class="pill" data-a="down">下移</button><button class="pill" data-a="lock">${it.lk?'解鎖':'鎖住'}</button><button class="pill ghost-danger" style="margin:0" data-a="del">刪除</button>`;
+  if(it&&FE.gsel)h+=`<button class="pill" data-a="ginner">只調這一張</button><button class="pill" data-a="ungroup">解散群組</button>`;
+  else if(it&&it.g)h+=`<button class="pill" data-a="gsel">選整組</button>`;
+  if(it)h+=`<button class="pill" data-a="lock">${it.lk?'解鎖':'鎖住'}</button><button class="pill ghost-danger" style="margin:0" data-a="del">刪除</button>`;
   h+='</div>';
   if(it&&it.t==='deco'){
     const P=it.kind==='film'?FILMC:it.kind==='paper'?PAPERC:(it.kind==='lmk'||it.kind==='line')?INKC:BOOTHC;
@@ -1227,7 +1242,11 @@ $('fTb').onclick=e=>{
   if(d.a==='repl'){FE.repK=FE.sel;FE.fillK=-1;$('fFile').click();return}
   if(d.a==='crop'){openCrop(it.src,(it.w/it.h)*PR,it.pos,p=>{snap();it.pos=p;fRender()});return}
   if(d.a==='edt'){fEditText();return}
+  if(d.a==='ginner'){FE.inner=FE.gsel;FE.gsel=null;fRender();return}
+  if(d.a==='gsel'){FE.gsel=it.g;FE.inner=null;fRender();return}
+  if(d.a==='ungroup'){snap();const g=FE.gsel;FE.items.forEach(o=>{if(o.g===g)delete o.g});FE.gsel=null;fRender();toast('已解散群組');return}
   snap();
+  if(d.a==='del'&&FE.gsel){const g=FE.gsel;FE.items=FE.items.filter(o=>o.g!==g);FE.gsel=null;FE.sel=-1;fRender();return}
   if(d.a==='del'){FE.items.splice(FE.sel,1);FE.sel=-1}
   else if(d.a==='up'){if(FE.sel<FE.items.length-1){FE.items.splice(FE.sel+1,0,FE.items.splice(FE.sel,1)[0]);FE.sel++}}
   else if(d.a==='down'){if(FE.sel>0){FE.items.splice(FE.sel-1,0,FE.items.splice(FE.sel,1)[0]);FE.sel--}}
@@ -1274,8 +1293,13 @@ function fEditText(fresh){
     // keep dragging the selected item even if something else sits on top of it
     const cur=FE.sel>=0&&!FE.items[FE.sel].lk&&!FE.items[FE.sel].hid?$('fFree').querySelector(`[data-k="${FE.sel}"]`):null;
     if(cur&&!e.target.dataset.h){const b=cur.getBoundingClientRect();if(e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom)fi=cur}
-    if(!fi){if(FE.sel!==-1){FE.sel=-1;fRender()}return}
+    const r0=pg.getBoundingClientRect();
+    if(e.target.dataset.h==='gs'&&FE.gsel){const g=FE.gsel;drag={grp:g,h:'gs',sx:e.clientX,sy:e.clientY,o:gMem(g).map(o=>({...o})),bx:gBox(g),W:r0.width,H:r0.height,snap:JSON.stringify(FE.items),moved:false};pg.setPointerCapture(e.pointerId);e.preventDefault();return}
+    if(!fi){if(FE.sel!==-1||FE.gsel){FE.sel=-1;FE.gsel=null;FE.inner=null;fRender()}return}
     const k=+fi.dataset.k,it=FE.items[k],h=e.target.dataset.h;
+    if(it.g&&FE.inner!==it.g&&!h){const g=it.g,was=FE.gsel===g;if(!was){FE.gsel=g;FE.sel=k;fRender()}
+      drag={grp:g,h:'gm',k,was,sx:e.clientX,sy:e.clientY,o:gMem(g).map(o=>({...o})),W:r0.width,H:r0.height,snap:JSON.stringify(FE.items),moved:false};pg.setPointerCapture(e.pointerId);e.preventDefault();return}
+    if(FE.inner&&it.g!==FE.inner)FE.inner=null;FE.gsel=null;
     if(FE.sel!==k){FE.sel=k;fRender()}
     const r=pg.getBoundingClientRect(),el=$('fFree').querySelector(`[data-k="${k}"]`),b=el.getBoundingClientRect();
     drag={k,h,sx:e.clientX,sy:e.clientY,o:{...it},cx:b.left+b.width/2,cy:b.top+b.height/2,W:r.width,H:r.height,el,snap:JSON.stringify(FE.items),moved:false};
@@ -1285,13 +1309,17 @@ function fEditText(fresh){
     if(!drag)return;const it=FE.items[drag.k],o=drag.o,dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
     if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<3)return;
     if(!drag.moved){drag.moved=true;HIST.push(drag.snap);FUT=[];undoBtns()}
+    if(drag.grp){const m=gMem(drag.grp),B=drag.bx;let sc=1;if(drag.h==='gs')sc=Math.max(.2,1+((dx/drag.W*100)/B.w+(dy/drag.H*100)/B.h)/2);
+      m.forEach((it2,i)=>{const o2=drag.o[i];if(drag.h==='gs'){it2.x=B.x+(o2.x-B.x)*sc;it2.y=B.y+(o2.y-B.y)*sc;it2.w=o2.w*sc;if(o2.h!=null)it2.h=o2.h*sc;if(o2.t==='text')it2.s=(o2.s||5)*sc}else{it2.x=o2.x+dx/drag.W*100;it2.y=o2.y+dy/drag.H*100}});
+      fRender();return}
     if(drag.h==='rs'){const nw=Math.max(8,o.w+dx/drag.W*100*1.4);if(it.t!=='text')it.h=o.h*nw/o.w;it.w=nw}
     else if(drag.h==='rt'){let a=Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx)*180/Math.PI+90;if(a>180)a-=360;if(Math.abs(a)<4)a=0;it.r=Math.round(a)}
     else{it.x=o.x+dx/drag.W*100;it.y=o.y+dy/drag.H*100}
     const el=drag.el;el.style.left=it.x+'%';el.style.top=it.y+'%';el.style.width=it.w+'%';if(it.t!=='text')el.style.height=it.h+'%';el.style.transform=`rotate(${it.r||0}deg)`;
   });
   let lastTap={k:-1,t:0};
-  pg.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&!drag.h){const it=FE.items[drag.k];if(it&&it.t==='photo'&&!it.src){FE.fillK=drag.k;$('fFile').click()}
+  pg.addEventListener('pointerup',e=>{if(drag&&drag.grp){if(!drag.moved&&drag.h==='gm'&&drag.was){FE.inner=drag.grp;FE.gsel=null;FE.sel=drag.k;fRender()}drag=null;return}
+    if(drag&&!drag.moved&&!drag.h){const it=FE.items[drag.k];if(it&&it.t==='photo'&&!it.src){FE.fillK=drag.k;$('fFile').click()}
     else if(it&&!it.lk){const now=Date.now();if(lastTap.k===drag.k&&now-lastTap.t<400){lastTap={k:-1,t:0};if(it.t==='photo'){FE.repK=drag.k;FE.fillK=-1;$('fFile').click()}else if(it.t==='text'){FE.sel=drag.k;fEditText()}}else lastTap={k:drag.k,t:now}}}drag=null});pg.addEventListener('pointercancel',()=>drag=null);
 })();
 const isEd=()=>$('fEd').classList.contains('show');
