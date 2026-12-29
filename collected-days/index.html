@@ -199,7 +199,8 @@ button{font:inherit;color:inherit}
 .nav{margin-top:44px;display:flex;align-items:center;gap:22px;font-family:var(--sans);font-size:11px;letter-spacing:.3em;color:#7d6e60}
 .nav button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(90,70,50,.2);background:rgba(255,253,249,.55);cursor:pointer;font-size:15px;transition:.25s}
 .nav button:hover{background:#fffdf9}
-.prog{width:140px;height:1px;background:rgba(90,70,50,.18);position:relative}
+.prog{width:140px;height:1px;background:rgba(90,70,50,.18);position:relative;cursor:pointer;touch-action:none}.prog::before{content:"";position:absolute;left:-6px;right:-6px;top:-14px;bottom:-14px}
+.prog:hover{background:rgba(90,70,50,.32)}.prog .pt{position:absolute;bottom:14px;transform:translateX(-50%);font:11px/1 var(--sans);background:var(--ink);color:#fff;padding:4px 7px;border-radius:6px;white-space:nowrap;pointer-events:none;display:none}
 .prog i{position:absolute;left:0;top:-1px;height:3px;background:var(--ink);transition:width .6s;border-radius:2px}
 
 
@@ -554,7 +555,7 @@ body.reading #credit{display:none}
   <div class="stage"><div class="book closed-front" id="book"></div></div>
   <div class="nav">
     <button id="prev">‹</button>
-    <div class="prog"><i id="progBar"></i></div>
+    <div class="prog" id="prog"><i id="progBar"></i><span class="pt" id="progTip"></span></div>
     <span id="ind" style="min-width:60px;text-align:center"></span>
     <button id="next">›</button>
   </div>
@@ -834,6 +835,14 @@ function update(anim=true){
   $('ind').textContent=cur===0?'封面':cur===n?'封底':sg?`${cur*2-(side==='L'?1:0)} / ${n*2-2}`:`${cur} / ${n-1}`;
   $('progBar').style.width=(cur/n*100)+'%';
 }
+(()=>{const P=$('prog');let on=false;
+  const at=e=>{const n=$('book').querySelectorAll('.leaf').length,b=P.getBoundingClientRect(),r=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width));return{n,r,c:Math.round(r*n)}};
+  const lab=(c,n)=>c===0?'封面':c===n?'封底':single()?`${c*2-1}`:`${c} / ${n-1}`;
+  const tip=e=>{const {n,r,c}=at(e);const t=$('progTip');t.style.display='block';t.style.left=r*100+'%';t.textContent=lab(c,n)};
+  P.addEventListener('pointerdown',e=>{on=true;P.setPointerCapture(e.pointerId);const {c}=at(e);if(c!==cur){cur=c;side='L';update()}tip(e)});
+  P.addEventListener('pointermove',e=>{tip(e);if(!on)return;const {c}=at(e);if(c!==cur){cur=c;side='L';update()}});
+  const end=()=>{on=false;$('progTip').style.display='none'};P.addEventListener('pointerup',end);P.addEventListener('pointerleave',()=>{if(!on)$('progTip').style.display='none'});P.addEventListener('pointercancel',end);
+})();
 function next(){const n=$('book').querySelectorAll('.leaf').length;
   if(single()){if(side==='L'&&cur<n){side='R';update();return}if(cur<n){cur++;side='L';update()}return}
   if(cur<n){cur++;update()}}
