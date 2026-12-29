@@ -517,6 +517,11 @@ body.reading #credit{display:none}
 .face.coverface .jt b.nm-l{font-size:calc(var(--w)*.016)}.face.coverface .jt b.nm-xl{font-size:calc(var(--w)*.014)}
 .face.coverface .tt.nm-l{font-size:calc(var(--w)*.027)}.face.coverface .tt.nm-xl{font-size:calc(var(--w)*.022)}
 #ordGrid{overflow-x:hidden}.ordc{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.ordc{position:relative}.ock{position:absolute;left:9px;top:9px;width:22px;height:22px;border-radius:50%;background:rgba(255,253,249,.9);box-shadow:0 0 0 1.5px rgba(61,52,44,.5);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;z-index:2}.ordc.chk .ock{background:#3d342c;box-shadow:none}.ordc.chk{box-shadow:0 0 0 2px #3d342c}.ordc.drag{opacity:.3}.ordc.tgt{box-shadow:0 0 0 2.5px #b0855a}.ordghost{position:fixed;z-index:3000;pointer-events:none;width:84px;opacity:.9;transform:rotate(-3deg);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+#fEd.side .tb{position:absolute;left:16px;top:64px;bottom:16px;width:310px;max-height:none;align-items:stretch;justify-content:flex-start;padding:12px;background:rgba(255,253,249,.7);border:1px solid var(--line);border-radius:14px;z-index:6}
+#fEd.side .tb .r{justify-content:flex-start}
+#fEd.side .cv-wrap{padding:14px 250px 24px 330px}
+#fEd.side .lyr{top:14px}
+.crop-hint{font-family:var(--sans);font-size:12px;color:var(--soft);margin-top:8px;display:none}
 </style>
 </head>
 <body>
@@ -667,7 +672,7 @@ body.reading #credit{display:none}
 
 <div class="mask" id="mCrop" style="z-index:950"><div class="modal">
   <h3>調整位置</h3><div class="sub">drag to reposition</div>
-  <div class="crop-box" id="cropBox"><img id="cropImg" alt=""></div>
+  <div class="crop-box" id="cropBox"><img id="cropImg" alt=""></div><p class="crop-hint" id="cropHint"></p>
   <input type="range" class="zoom" id="cropZoom" min="1" max="3" step="0.01">
   <div class="row"><button class="pill" id="cropReset" style="margin-right:auto">置中</button><button class="pill" data-close>取消</button><button class="pill dark" id="cropOk">確定</button></div>
 </div></div>
@@ -1174,9 +1179,9 @@ function openFree(items,cb){
   FE={items:JSON.parse(JSON.stringify(items||[])),sel:-1,editing:-1,cb,tpl:pTpl};
   FE.gsel=null;FE.inner=null;FE.items.forEach((d,i)=>{if(d.t!=='deco'||!['booth','film'].includes(d.kind))return;const mem=FE.items.filter(o=>o.t==='photo'&&!o.g&&o.x+o.w/2>d.x&&o.x+o.w/2<d.x+d.w&&o.y+o.h/2>d.y&&o.y+o.h/2<d.y+d.h);if(mem.length<2)return;const g=d.g||('g'+i+Math.random().toString(36).slice(2,6));d.g=g;mem.forEach(o=>o.g=g)});
   {const ph=FE.items.findIndex(x=>x.t==='photo'&&!x.lk);FE.sel=ph>=0?ph:(FE.items.length?FE.items.length-1:-1)}HIST=[];FUT=[];
-  const wide=innerWidth>1000;
-  const tbH=wide?250:Math.min(innerHeight*.32,250);const PW=Math.min(innerWidth-(wide?520:28),(innerHeight-tbH-(wide?110:120))*PR,600);
-  $('fTb').style.height=tbH+'px';$('fTb').style.maxHeight='none';$('fTb').style.justifyContent='flex-start';
+  const wide=innerWidth>1000;$('fEd').classList.toggle('side',wide);
+  let PW;if(wide){PW=Math.min(innerWidth-330-250-30,(innerHeight-64-46)*PR,760);$('fTb').style.height='';$('fTb').style.maxHeight=''}
+  else{const tbH=Math.min(innerHeight*.32,250);PW=Math.min(innerWidth-28,(innerHeight-tbH-120)*PR,600);$('fTb').style.height=tbH+'px';$('fTb').style.maxHeight='none';$('fTb').style.justifyContent='flex-start'}
   const pg=$('fPage');pg.style.width=PW+'px';pg.style.height=PW/PR+'px';pg.style.setProperty('--w',PW*2+'px');
   $('fEd').classList.add('show');fRender();
 }
@@ -1854,7 +1859,10 @@ function askConfirm(msg){return new Promise(res=>{$('askMsg').textContent=msg;sh
 let crop={p:null,cb:null};
 function openCrop(src,aspect,pos,cb){
   crop.p={...(pos||{x:50,y:50,z:1})};crop.cb=cb;
-  $('cropImg').src=src;$('cropBox').style.aspectRatio=aspect;$('cropBox').style.maxHeight='55vh';
+  $('cropImg').src=src;const B=$('cropBox');B.style.aspectRatio=aspect;B.style.maxHeight='';B.style.width=`min(100%, calc(55vh * ${aspect}))`;B.style.marginInline='auto';
+  const h=$('cropHint');h.style.display='none';
+  imgAR(src).then(ar=>{if(Math.abs(ar/aspect-1)<.04&&crop.p.z<1.05&&!pos){crop.p.z=1.25;$('cropZoom').value=1.25;applyCrop()}
+    if(Math.abs(ar/aspect-1)<.04){h.textContent='照片和框的比例一樣，要先放大（拉下方滑桿或滾輪）才能拖曳移動位置';h.style.display='block'}});
   $('cropZoom').value=crop.p.z;applyCrop();show('mCrop');
 }
 function applyCrop(){$('cropImg').style.cssText=posStyle(crop.p)}
