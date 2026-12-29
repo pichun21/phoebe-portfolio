@@ -321,6 +321,7 @@ button{font:inherit;color:inherit}
 #fPage .free{overflow:visible}
 #fPage .fi{cursor:move}
 #fPage .fi.sel{outline:1.5px dashed #b0855a;outline-offset:3px}
+#fPage .mqb{position:absolute;border:1.5px dashed #b0855a;background:rgba(176,133,90,.08);pointer-events:none;z-index:97}
 #fPage .gbox{position:absolute;outline:1.5px dashed #b0855a;outline-offset:4px;pointer-events:none;z-index:98}#fPage .gbox .hd{pointer-events:auto}
 .ly.drag{opacity:.35}.ly.ph{outline:1.5px dashed #b0855a;outline-offset:-2px}.ly .grip{cursor:grab;color:var(--soft);font-size:13px;padding:0 2px;touch-action:none}
 #fPage .fi.lk{pointer-events:none}
@@ -1166,7 +1167,11 @@ function fRender(){
   if(FE.gsel)$('fFree').querySelectorAll('.fi').forEach(el=>{el.classList.remove('sel');el.querySelectorAll('.hd').forEach(h=>h.style.display='none')});
   fTools();fLayers();undoBtns();
 }
-function gMem(g){return FE.items.filter(o=>o.g===g)}
+function gMem(g){return g==='_multi'?FE.items.filter(o=>o._m):FE.items.filter(o=>o.g===g)}
+function clearMulti(){FE.items.forEach(o=>delete o._m)}
+function setMulti(list){clearMulti();list=list.filter(o=>!(o.t==='deco'&&o.kind==='paper'));if(!list.length){FE.gsel=null;FE.sel=-1;return}
+  if(list.length===1){FE.gsel=null;FE.sel=FE.items.indexOf(list[0]);return}
+  const gs=new Set();list.forEach(o=>{o._m=true;if(o.g)gs.add(o.g)});FE.items.forEach(o=>{if(o.g&&gs.has(o.g))o._m=true});FE.gsel='_multi';FE.inner=null;FE.sel=FE.items.indexOf(list[0])}
 function gBox(g){const m=gMem(g);const x=Math.min(...m.map(o=>o.x)),y=Math.min(...m.map(o=>o.y)),X=Math.max(...m.map(o=>o.x+o.w)),Y=Math.max(...m.map(o=>o.y+(o.h||6)));return{x,y,w:X-x,h:Y-y}}
 function gboxHTML(){if(!FE.gsel||!gMem(FE.gsel).length)return '';const b=gBox(FE.gsel);return `<div class="gbox" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%"><i class="hd rs" data-h="gs"></i></div>`}
 function fLayers(){
@@ -1175,7 +1180,7 @@ function fLayers(){
   for(let k=FE.items.length-1;k>=0;k--){const it=FE.items[k];
     const th=it.t==='deco'?`<span class="th" style="background:${it.c||(it.kind==='film'?'#1f1b19':'#fff')};box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)"></span>`:it.t==='photo'?(it.src?`<span class="th" style="background-image:url(${it.src})"></span>`:`<span class="th">＋</span>`):`<span class="th">T</span>`;
     const nm=it.t==='deco'?({film:'底片',booth:'拍貼條',paper:'頁面底色',lmk:'角標',line:'細線',torn:'撕紙'}[it.kind]||'裝飾'):it.t==='photo'?`照片 ${FE.items.slice(0,k+1).filter(x=>x.t==='photo').length}`:esc((it.text||'').slice(0,12))||'文字';
-    h+=`<div class="ly ${k===FE.sel||(FE.gsel&&it.g===FE.gsel)?'on':''} ${it.hid?'dim':''}" data-li="${k}"><span class="grip" data-grip="${k}">⋮⋮</span>${th}<span class="nm">${nm}${it.g?' ⛓':''}</span>
+    h+=`<div class="ly ${k===FE.sel||(FE.gsel&&(FE.gsel==='_multi'?it._m:it.g===FE.gsel))?'on':''} ${it.hid?'dim':''}" data-li="${k}"><span class="grip" data-grip="${k}">⋮⋮</span>${th}<span class="nm">${nm}${it.g?' ⛓':''}</span>
       <button class="${it.hid?'':'act'}" data-lh="${k}" title="${it.hid?'顯示':'隱藏'}">${ICO.eye}</button>
       <button class="${it.lk?'act':''}" data-ll="${k}" title="${it.lk?'解鎖':'鎖住'}">${ICO.lock}</button></div>`}
   $('fLyr').innerHTML=h;
@@ -1198,7 +1203,9 @@ function fTools(){
   let h=`<div class="r"><button class="pill dark" data-a="tpl">▦ 版型</button><button class="pill" data-a="auto">↻ 自動重排</button><button class="pill" data-a="addp">＋ 照片</button><button class="pill" data-a="addt">＋ 文字</button><button class="pill" data-a="type">Aa 印刷字</button>`;
   if(it)h+=`<button class="pill" data-a="cut">剪下</button><button class="pill" data-a="copy">複製</button>`;
   h+=`<button class="pill" data-a="paste" ${CLIP?'':'disabled style="opacity:.4"'}>貼上</button>`;
-  if(it&&FE.gsel)h+=`<button class="pill" data-a="ginner">只調這一張</button><button class="pill" data-a="ungroup">解散群組</button>`;
+  h+=`<button class="pill" data-a="selall">全選</button>`;
+  if(it&&FE.gsel==='_multi')h+=`<button class="pill" data-a="mkgroup">組成群組</button>`;
+  else if(it&&FE.gsel)h+=`<button class="pill" data-a="ginner">只調這一張</button><button class="pill" data-a="ungroup">解散群組</button>`;
   else if(it&&it.g)h+=`<button class="pill" data-a="gsel">選整組</button>`;
   if(it)h+=`<button class="pill" data-a="lock">${it.lk?'解鎖':'鎖住'}</button><button class="pill ghost-danger" style="margin:0" data-a="del">刪除</button>`;
   h+='</div>';
@@ -1222,7 +1229,7 @@ function fTools(){
       <div class="r"><span class="lbl">大小</span><input type="range" min="1.8" max="22" step=".1" value="${it.s||5}" id="fSize"><span class="lbl">字距</span><input type="range" min="-.05" max=".6" step=".01" value="${it.ls!=null?it.ls:.04}" id="fLs"><span class="chip ${it.up?'on':''}" data-a="upper">ABC 大寫</span>
       <span class="lbl">對齊</span>${[['left','左'],['center','中'],['right','右']].map(([k,n])=>`<span class="chip ${(it.a||'left')===k?'on':''}" data-al="${k}">${n}</span>`).join('')}</div>
       <div class="r"><span class="lbl">顏色</span>${TCOL.map(c=>`<span class="dot ${(it.c||'#3d342c')===c?'on':''}" data-tc="${c}" style="background:${c}"></span>`).join('')}</div>`;
-  }else h+=`<div class="r"><span class="lbl">點選照片或文字來調整・拖曳移動・右下圓點縮放・上方圓點旋轉・雙擊照片可換照片、雙擊文字可編輯</span></div>`;
+  }else h+=`<div class="r"><span class="lbl">點選照片或文字來調整・在空白處拖曳可框選多個・Shift／Ctrl 點選可加選・拖曳移動・右下圓點縮放・上方圓點旋轉・雙擊照片可換照片、雙擊文字可編輯</span></div>`;
   $('fTb').innerHTML=h;
   const ls=$('fLs');if(ls){ls.onpointerdown=()=>snap();ls.oninput=e=>{it.ls=+e.target.value;$('fFree').querySelector(`[data-k="${FE.sel}"]`).style.letterSpacing=it.ls+'em'}}
   const sz=$('fSize');if(sz){sz.onpointerdown=()=>snap();sz.oninput=e=>{it.s=+e.target.value;const el=$('fFree').querySelector(`[data-k="${FE.sel}"]`);el.style.fontSize=`calc(var(--w) * ${it.s/200})`}}
@@ -1245,11 +1252,13 @@ $('fTb').onclick=e=>{
   if(d.a==='repl'){FE.repK=FE.sel;FE.fillK=-1;$('fFile').click();return}
   if(d.a==='crop'){openCrop(it.src,(it.w/it.h)*PR,it.pos,p=>{snap();it.pos=p;fRender()});return}
   if(d.a==='edt'){fEditText();return}
+  if(d.a==='selall'){setMulti(FE.items.filter(o=>!o.hid));fRender();return}
+  if(d.a==='mkgroup'){snap();const g='g'+Math.random().toString(36).slice(2,8);gMem('_multi').forEach(o=>{o.g=g;delete o._m});FE.gsel=g;fRender();toast('已組成群組');return}
   if(d.a==='ginner'){FE.inner=FE.gsel;FE.gsel=null;fRender();return}
   if(d.a==='gsel'){FE.gsel=it.g;FE.inner=null;fRender();return}
   if(d.a==='ungroup'){snap();const g=FE.gsel;FE.items.forEach(o=>{if(o.g===g)delete o.g});FE.gsel=null;fRender();toast('已解散群組');return}
   snap();
-  if(d.a==='del'&&FE.gsel){const g=FE.gsel;FE.items=FE.items.filter(o=>o.g!==g);FE.gsel=null;FE.sel=-1;fRender();return}
+  if(d.a==='del'&&FE.gsel){const m=gMem(FE.gsel);FE.items=FE.items.filter(o=>!m.includes(o));FE.gsel=null;FE.sel=-1;fRender();return}
   if(d.a==='del'){FE.items.splice(FE.sel,1);FE.sel=-1}
   else if(d.a==='up'){if(FE.sel<FE.items.length-1){FE.items.splice(FE.sel+1,0,FE.items.splice(FE.sel,1)[0]);FE.sel++}}
   else if(d.a==='down'){if(FE.sel>0){FE.items.splice(FE.sel-1,0,FE.items.splice(FE.sel,1)[0]);FE.sel--}}
@@ -1298,8 +1307,12 @@ function fEditText(fresh){
     if(cur&&!e.target.dataset.h){const b=cur.getBoundingClientRect();if(e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom)fi=cur}
     const r0=pg.getBoundingClientRect();
     if(e.target.dataset.h==='gs'&&FE.gsel){const g=FE.gsel;drag={grp:g,h:'gs',sx:e.clientX,sy:e.clientY,o:gMem(g).map(o=>({...o})),bx:gBox(g),W:r0.width,H:r0.height,snap:JSON.stringify(FE.items),moved:false};pg.setPointerCapture(e.pointerId);e.preventDefault();return}
-    if(!fi){if(FE.sel!==-1||FE.gsel){FE.sel=-1;FE.gsel=null;FE.inner=null;fRender()}return}
+    if(!fi){clearMulti();FE.sel=-1;FE.gsel=null;FE.inner=null;fRender();
+      const mb=document.createElement('div');mb.className='mqb';$('fFree').appendChild(mb);drag={mq:true,sx:e.clientX,sy:e.clientY,r:r0,mb};pg.setPointerCapture(e.pointerId);e.preventDefault();return}
     const k=+fi.dataset.k,it=FE.items[k],h=e.target.dataset.h;
+    if((e.shiftKey||e.ctrlKey||e.metaKey)&&!h){const cur=FE.gsel==='_multi'?gMem('_multi'):(FE.sel>=0?[FE.items[FE.sel]]:[]);const tg=it.g?gMem(it.g):[it];const has=tg.every(o=>cur.includes(o));setMulti(has?cur.filter(o=>!tg.includes(o)):cur.concat(tg));fRender();return}
+    if(FE.gsel==='_multi'&&it._m&&!h){drag={grp:'_multi',h:'gm',k,was:false,sx:e.clientX,sy:e.clientY,o:gMem('_multi').map(o=>({...o})),W:r0.width,H:r0.height,snap:JSON.stringify(FE.items),moved:false};pg.setPointerCapture(e.pointerId);e.preventDefault();return}
+    if(FE.gsel==='_multi'){clearMulti();FE.gsel=null}
     if(it.g&&FE.inner!==it.g&&!h){const g=it.g,was=FE.gsel===g;if(!was){FE.gsel=g;FE.sel=k;fRender()}
       drag={grp:g,h:'gm',k,was,sx:e.clientX,sy:e.clientY,o:gMem(g).map(o=>({...o})),W:r0.width,H:r0.height,snap:JSON.stringify(FE.items),moved:false};pg.setPointerCapture(e.pointerId);e.preventDefault();return}
     if(FE.inner&&it.g!==FE.inner)FE.inner=null;FE.gsel=null;
@@ -1309,6 +1322,7 @@ function fEditText(fresh){
     pg.setPointerCapture(e.pointerId);e.preventDefault();
   });
   pg.addEventListener('pointermove',e=>{
+    if(drag&&drag.mq){const x1=Math.min(e.clientX,drag.sx)-drag.r.left,y1=Math.min(e.clientY,drag.sy)-drag.r.top;Object.assign(drag.mb.style,{left:x1+'px',top:y1+'px',width:Math.abs(e.clientX-drag.sx)+'px',height:Math.abs(e.clientY-drag.sy)+'px'});return}
     if(!drag)return;const it=FE.items[drag.k],o=drag.o,dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
     if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<3)return;
     if(!drag.moved){drag.moved=true;HIST.push(drag.snap);FUT=[];undoBtns()}
@@ -1321,7 +1335,9 @@ function fEditText(fresh){
     const el=drag.el;el.style.left=it.x+'%';el.style.top=it.y+'%';el.style.width=it.w+'%';if(it.t!=='text')el.style.height=it.h+'%';el.style.transform=`rotate(${it.r||0}deg)`;
   });
   let lastTap={k:-1,t:0};
-  pg.addEventListener('pointerup',e=>{if(drag&&drag.grp){if(!drag.moved&&drag.h==='gm'&&drag.was){FE.inner=drag.grp;FE.gsel=null;FE.sel=drag.k;fRender()}drag=null;return}
+  pg.addEventListener('pointerup',e=>{if(drag&&drag.mq){const R=drag.r,a={x:(Math.min(e.clientX,drag.sx)-R.left)/R.width*100,y:(Math.min(e.clientY,drag.sy)-R.top)/R.height*100,X:(Math.max(e.clientX,drag.sx)-R.left)/R.width*100,Y:(Math.max(e.clientY,drag.sy)-R.top)/R.height*100};drag.mb.remove();drag=null;
+      if(a.X-a.x<1.5&&a.Y-a.y<1.5)return;setMulti(FE.items.filter(o=>!o.hid&&!o.lk&&o.x+o.w/2>=a.x&&o.x+o.w/2<=a.X&&o.y+(o.h||6)/2>=a.y&&o.y+(o.h||6)/2<=a.Y));fRender();return}
+    if(drag&&drag.grp){if(!drag.moved&&drag.h==='gm'&&drag.was){FE.inner=drag.grp;FE.gsel=null;FE.sel=drag.k;fRender()}drag=null;return}
     if(drag&&!drag.moved&&!drag.h){const it=FE.items[drag.k];if(it&&it.t==='photo'&&!it.src){FE.fillK=drag.k;$('fFile').click()}
     else if(it&&!it.lk){const now=Date.now();if(lastTap.k===drag.k&&now-lastTap.t<400){lastTap={k:-1,t:0};if(it.t==='photo'){FE.repK=drag.k;FE.fillK=-1;$('fFile').click()}else if(it.t==='text'){FE.sel=drag.k;fEditText()}}else lastTap={k:drag.k,t:now}}}drag=null});pg.addEventListener('pointercancel',()=>drag=null);
 })();
@@ -1348,7 +1364,7 @@ addEventListener('paste',e=>{
 ['copy','cut'].forEach(tp=>addEventListener(tp,e=>{if(!isEd()||FE.editing>=0||FE.sel<0)return;e.preventDefault();doCopy(tp==='cut',e)}));
 $('fUndo').onclick=undo;$('fRedo').onclick=redo;
 $('fCancel').onclick=()=>{$('fEd').classList.remove('show')};
-$('fDone').onclick=()=>{if(FE.editing>=0)document.activeElement.blur();$('fEd').classList.remove('show');FE.cb&&FE.cb(FE.items)};
+$('fDone').onclick=()=>{if(FE.editing>=0)document.activeElement.blur();clearMulti();$('fEd').classList.remove('show');FE.cb&&FE.cb(FE.items)};
 
 
 /* ---------- video export ---------- */
