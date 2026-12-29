@@ -507,6 +507,15 @@ body.reading #credit{display:none}
 .ordc i{display:block;aspect-ratio:.76;background:#eee6da center/cover;border-radius:4px}
 .ordc b{display:inline-block;font-size:12px;margin:5px 4px 0 2px}.ordc span{font-size:10.5px;color:var(--soft)}
 .ordc.on{box-shadow:0 0 0 2.5px var(--ink);transform:translateY(-2px)}
+.jt b,.tt{overflow-wrap:anywhere;max-width:100%}
+.jt b.nm-m,.tt.nm-m{letter-spacing:.2em!important}
+.jt b.nm-l,.tt.nm-l{letter-spacing:.08em!important;font-size:.88em}
+.jt b.nm-xl,.tt.nm-xl{letter-spacing:.04em!important;font-size:.78em;line-height:1.35}
+.abk .jt b.nm-l{font-size:clamp(11px,1.35vw,14px)}.abk .jt b.nm-xl{font-size:clamp(10px,1.2vw,13px)}
+.abk .tt.nm-l{font-size:clamp(12px,1.5vw,15px)}.abk .tt.nm-xl{font-size:clamp(11px,1.3vw,13px)}
+.face.coverface .jt b.nm-l{font-size:calc(var(--w)*.016)}.face.coverface .jt b.nm-xl{font-size:calc(var(--w)*.014)}
+.face.coverface .tt.nm-l{font-size:calc(var(--w)*.027)}.face.coverface .tt.nm-xl{font-size:calc(var(--w)*.022)}
+#ordGrid{overflow-x:hidden}.ordc{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.ordc.drag{opacity:.3}.ordc.tgt{box-shadow:0 0 0 2.5px #b0855a}.ordghost{position:fixed;z-index:3000;pointer-events:none;width:84px;opacity:.9;transform:rotate(-3deg);box-shadow:0 10px 24px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
@@ -578,8 +587,8 @@ body.reading #credit{display:none}
 
 <!-- album modal -->
 <div class="mask" id="mOrder"><div class="modal" style="width:min(640px,100%)">
-  <h3>頁面順序</h3><div class="sub">swap two pages</div>
-  <p class="note-s" id="ordHint">先點要對調的第一頁</p>
+  <h3>頁面順序</h3><div class="sub">drag to reorder</div>
+  <p class="note-s" id="ordHint">拖曳頁面可移到新位置（手機請長按再拖）・點兩頁可直接對調</p>
   <div id="ordGrid"></div>
   <div class="row"><button class="pill" id="ordReset">依日期重排</button><button class="pill dark" data-close>完成</button></div>
 </div></div>
@@ -721,13 +730,14 @@ const ASPECT={polaroid:1,gallery:.8,corner:4/3,full:.757,cover:1};
 function cvStyle(c){return c.style||'jp'}
 function cvColor(c){return cvStyle(c)==='jp'?(c.jc||JPC[Math.max(0,S.cats.indexOf(c))%JPC.length][1]):c.color}
 function cvClass(c){return cvStyle(c)==='jp'?'jp':'cloth'}
+function nmCls(n){const l=[...(n||'')].reduce((a,ch)=>a+(/[\x00-\xff]/.test(ch)?.55:1),0);return l>8?'nm-xl':l>5?'nm-l':l>3.5?'nm-m':''}
 function coverInner(c,cls){
   if(cvStyle(c)==='jp'){const es=entriesOf(c.id),last=es[es.length-1],img=c.cover||(last&&last.img),pos=c.cover?c.coverPos:(last&&last.pos);
-    return `<div class="jd"><div class="jw"><div class="ji ${img?'':'empty'}">${img?pimg(img,pos):'✦'}</div></div><div class="jt"><b>${esc(c.name)}</b>${c.sub?`<small>${esc(c.sub)}</small>`:''}</div></div>`}
+    return `<div class="jd"><div class="jw"><div class="ji ${img?'':'empty'}">${img?pimg(img,pos):'✦'}</div></div><div class="jt"><b class="${nmCls(c.name)}">${esc(c.name)}</b>${c.sub?`<small>${esc(c.sub)}</small>`:''}</div></div>`}
   const es=entriesOf(c.id), img=c.cover||(es.length?es[es.length-1].img:null), cp=c.cover?c.coverPos:(es.length?es[es.length-1].coverPos:null);
   return `<div class="deco">
     ${img?`<div class="win">${pimg(img,c.cover?c.coverPos:null)}</div>`:`<div class="win empty">✦</div>`}
-    <div class="tt">${esc(c.name)}</div>${c.sub?`<div class="st">${esc(c.sub)}</div>`:''}<div class="orn"></div></div>`;
+    <div class="tt ${nmCls(c.name)}">${esc(c.name)}</div>${c.sub?`<div class="st">${esc(c.sub)}</div>`:''}<div class="orn"></div></div>`;
 }
 
 /* ---- shelf ---- */
@@ -1975,8 +1985,20 @@ const ORD={cid:null,pick:null};
 function openOrder(cid){ORD.cid=cid;ORD.pick=null;renderOrder();hide('mAlbum');show('mOrder')}
 function renderOrder(){const es=entriesOf(ORD.cid);
   $('ordGrid').innerHTML=es.map((e,i)=>`<button class="ordc${ORD.pick===e.id?' on':''}" data-oid="${e.id}"><i style="background-image:url('${e.img||''}')"></i><b>${String(i+1).padStart(2,'0')}</b><span>${(e.date||'').slice(5).replace('-','/')}</span></button>`).join('');
-  $('ordHint').textContent=ORD.pick?'再點另一頁，兩頁就會對調':'先點要對調的第一頁'}
-$('ordGrid').onclick=async e=>{const b=e.target.closest('[data-oid]');if(!b)return;const id=b.dataset.oid;
+  $('ordHint').textContent=ORD.pick?'再點另一頁，兩頁就會對調':'拖曳頁面可移到新位置（手機請長按再拖）・點兩頁可直接對調'}
+(()=>{const G=$('ordGrid');let d=null;
+  const act=()=>{if(!d||d.on)return;d.on=true;d.c.classList.add('drag');d.g=d.c.cloneNode(true);d.g.className='ordc ordghost';d.g.style.left=d.sx-42+'px';d.g.style.top=d.sy-60+'px';document.body.appendChild(d.g);if(navigator.vibrate)navigator.vibrate(15)};
+  G.addEventListener('pointerdown',e=>{const c=e.target.closest('[data-oid]');if(!c)return;d={c,id:c.dataset.oid,sx:e.clientX,sy:e.clientY,on:false,touch:e.pointerType!=='mouse'};if(d.touch)d.tm=setTimeout(act,300)});
+  G.addEventListener('touchmove',e=>{if(d&&d.on)e.preventDefault()},{passive:false});
+  addEventListener('pointercancel',()=>{if(d&&!d.on){clearTimeout(d.tm);d=null}});
+  addEventListener('pointermove',e=>{if(!d)return;if(!d.on){const mv=Math.hypot(e.clientX-d.sx,e.clientY-d.sy);if(mv<8)return;if(d.touch){clearTimeout(d.tm);d=null;return}act()}
+    e.preventDefault();d.g.style.left=e.clientX-42+'px';d.g.style.top=e.clientY-60+'px';G.querySelectorAll('.tgt').forEach(x=>x.classList.remove('tgt'));
+    const t=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.closest&&x.closest('#ordGrid [data-oid]'));d.t=t?t.closest('[data-oid]'):null;if(d.t&&d.t!==d.c)d.t.classList.add('tgt');
+    const gb=G.getBoundingClientRect();if(e.clientY<gb.top+30)G.scrollTop-=12;else if(e.clientY>gb.bottom-30)G.scrollTop+=12},{passive:false});
+  addEventListener('pointerup',async()=>{if(!d)return;const x=d;d=null;clearTimeout(x.tm);if(!x.on)return;x.g.remove();x.c.classList.remove('drag');G.querySelectorAll('.tgt').forEach(y=>y.classList.remove('tgt'));ORD.justDragged=Date.now();
+    if(!x.t||x.t===x.c)return;const es=entriesOf(ORD.cid);const from=es.findIndex(y=>y.id===x.id),to=es.findIndex(y=>y.id===x.t.dataset.oid);const [m]=es.splice(from,1);es.splice(to,0,m);es.forEach((y,i)=>y.ord=i*10);ORD.pick=null;await save();renderOrder();renderBook();update();toast('已移動')});
+})();
+$('ordGrid').onclick=async e=>{if(ORD.justDragged&&Date.now()-ORD.justDragged<300)return;const b=e.target.closest('[data-oid]');if(!b)return;const id=b.dataset.oid;
   if(!ORD.pick){ORD.pick=id;renderOrder();return}
   if(ORD.pick===id){ORD.pick=null;renderOrder();return}
   const es=entriesOf(ORD.cid);es.forEach((x,i)=>x.ord=i*10);
