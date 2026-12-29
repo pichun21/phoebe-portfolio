@@ -1073,7 +1073,8 @@ $('layouts').onclick=async e=>{const c=e.target.closest('[data-l]');if(!c)return
 $('eFree').onclick=async()=>{if(!pItems)pItems=await seedItems();openFree(pItems,its=>{pItems=its;pTpl=FE.tpl||pTpl;drawPv()})};
 $('addBtn').onclick=()=>openEntry(null,openCat);
 $('drop').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;pImg=await shrink(f);pPos=null;$('drop').innerHTML=`<img src="${pImg}">`;e.target.value='';drawPv()};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const was=pImg;pImg=await shrink(f);pPos=null;
+  if(pItems){const ps=pItems.filter(i=>i.t==='photo');const t=ps.find(i=>i.src===was)||ps[0];if(t){t.src=pImg;t.ar=await imgAR(pImg);delete t.pos;delete t.crop}}$('drop').innerHTML=`<img src="${pImg}">`;e.target.value='';drawPv()};
 $('eAdj').onclick=()=>{if(!pImg){toast('先選一張照片吧');return}const L=pLayout==='auto'?'polaroid':pLayout;openCrop(pImg,ASPECT[L],pPos,p=>{pPos=p;drawPv()})};
 function shrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=1400,s=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.86))};im.src=r.result};r.readAsDataURL(file)})}
 $('eSave').onclick=async()=>{
