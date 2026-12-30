@@ -641,6 +641,7 @@ body.reading #credit{display:none}
   <label class="fl">每頁停留</label><div class="chips"><span class="chip" data-vh="1">快 1 秒</span><span class="chip on" data-vh="1.6">適中 1.6 秒</span><span class="chip" data-vh="2.6">慢 2.6 秒</span></div>
   <label class="fl">鏡頭</label><div class="chips"><span class="chip on" data-vz="zoom">先看跨頁，再逐頁放大</span><span class="chip" data-vz="page">逐頁放大（直式推薦）</span><span class="chip" data-vz="flat">只看跨頁</span></div>
   <label class="fl">背景</label><div class="chips"><span class="chip on" data-vb="light">光暈白</span><span class="chip" data-vb="dark">夜晚深色</span></div>
+  <label class="fl">色彩</label><div class="chips"><span class="chip on" data-vt="soft">柔和（修正偏亮偏艷）</span><span class="chip" data-vt="raw">原色</span></div>
   <label class="fl">品牌 LOGO</label><div class="chips"><span class="chip on" data-vl="both">角落＋片尾</span><span class="chip" data-vl="corner">只放角落</span><span class="chip" data-vl="end">只放片尾</span><span class="chip" data-vl="none">不加</span></div>
   <div class="row"><button class="pill" data-close>關閉</button><button class="pill" id="vSave" style="display:none">下載影片</button><button class="pill dark" id="vGo">開始製作</button></div>
 </div></div>
@@ -1540,6 +1541,7 @@ function playBook(cv,imgs,opt,onProg){
         if(opt.logoAt!=='corner'&&now>total-outro+2.6){const lw=m*.22,lh=lw*L.height/L.width,a=Math.min(1,(now-(total-outro+2.6))/.8)*fade;
           ctx.save();ctx.globalAlpha=a*.9;const yb=by+Math.round(m*.045)*4.7;ctx.drawImage(L,(W-lw)/2,yb+lh>H-m*.04?Math.max(m*.03,top-lh-m*.04):yb,lw,lh);ctx.restore()}}
       if(fade<1){ctx.fillStyle=`rgba(${opt.dark?'29,25,22':'251,249,246'},${1-fade})`;ctx.fillRect(0,0,W,H)}
+      if(opt.tone){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.filter=opt.tone;ctx.drawImage(cv,0,0);ctx.restore()}
       onProg&&onProg(Math.min(1,now/total));
       if(now<total)requestAnimationFrame(frame);else resolve();
     }
@@ -1581,7 +1583,7 @@ $('vGo').onclick=async()=>{
     const stopped=new Promise(r=>rec.onstop=r);
     rec.start(250);
     const es=entriesOf(c.id);
-    await playBook(cv,imgs,{hold:+(vidOpt('vh')||1.6),dark,pages,zoom:vidOpt('vz')!=='flat',page:vidOpt('vz')==='page',logo,logoAt,title:c.name,sub:`${es.length} 個片刻${es.length?'　·　'+es[0].date.slice(0,7).replace('-','.')+' — '+es[es.length-1].date.slice(0,7).replace('-','.'):''}`},p=>{$('vBar').style.width=(30+p*70)+'%'});
+    await playBook(cv,imgs,{hold:+(vidOpt('vh')||1.6),dark,pages,tone:(vidOpt('vt')||'soft')==='soft'?'contrast(.9) saturate(.86) brightness(.97)':'',zoom:vidOpt('vz')!=='flat',page:vidOpt('vz')==='page',logo,logoAt,title:c.name,sub:`${es.length} 個片刻${es.length?'　·　'+es[0].date.slice(0,7).replace('-','.')+' — '+es[es.length-1].date.slice(0,7).replace('-','.'):''}`},p=>{$('vBar').style.width=(30+p*70)+'%'});
     await new Promise(r=>setTimeout(r,300));rec.stop();await stopped;
     VX.ext=mime.includes('mp4')?'mp4':'webm';VX.blob=new Blob(chunks,{type:mime.split(';')[0]});
     if(VX.url)URL.revokeObjectURL(VX.url);VX.url=URL.createObjectURL(VX.blob);
