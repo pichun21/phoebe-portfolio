@@ -1446,10 +1446,18 @@ async function rasterPages(c,pages,pw,ph,onProg){
       let cv=await htmlToImage.toCanvas(box.firstElementChild,o);
       if(ims.length){await new Promise(r=>setTimeout(r,120));cv=await htmlToImage.toCanvas(box.firstElementChild,o);
         if(/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent)){await new Promise(r=>setTimeout(r,200));cv=await htmlToImage.toCanvas(box.firstElementChild,o)}}
-      out.push(cv);onProg&&onProg((i+1)/pages.length);
+      const th=document.createElement('canvas');th.width=Math.max(1,cv.width>>2);th.height=Math.max(1,cv.height>>2);th.getContext('2d').drawImage(cv,0,0,th.width,th.height);
+      const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));cv.width=cv.height=0;
+      out.push({bl,th});onProg&&onProg((i+1)/pages.length);
     }
   }finally{box.remove()}
-  return out;
+  return pageStore(out);
+}
+function pageStore(arr){const N=arr.length,cache=new Map(),pend=new Set();let ctr=0;
+  const want=i=>{if(i<0||i>=N||cache.has(i)||pend.has(i))return Promise.resolve();pend.add(i);return createImageBitmap(arr[i].bl).then(b=>{pend.delete(i);cache.set(i,b);
+    while(cache.size>16){let far=-1,fd=-1;for(const k of cache.keys()){if(k===0)continue;const d=Math.abs(k-ctr);if(d>fd){fd=d;far=k}}const x=cache.get(far);cache.delete(far);x.close&&x.close()}}).catch(()=>pend.delete(i))};
+  const api={prefetch(c){ctr=c;want(0);for(let j=c-4;j<=c+9;j++)want(j)},async warm(c){ctr=c;await Promise.all([...Array(12)].map((_,j)=>want(c-2+j)))},free(){cache.forEach(b=>b.close&&b.close());cache.clear()}};
+  return new Proxy(api,{get(t,k){if(k==='length')return N;if(typeof k==='string'&&/^\d+$/.test(k)){const i=+k;return cache.get(i)||arr[i].th}return t[k]}});
 }
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const easeOut=t=>1-Math.pow(1-t,3);
@@ -1517,6 +1525,7 @@ function playBook(cv,imgs,opt,onProg){
       const isOpen=k>=0||(cur>0&&cur<n);
       if(isOpen&&(cur>1||k>0))ctx.fillRect(spine-pw-5,top+6,5,ph-12);
       if(isOpen&&(cur<n-1||(k>=0&&k<n-1)))ctx.fillRect(spine+pw,top+6,5,ph-12);
+      imgs.prefetch&&imgs.prefetch(2*cur);
       const leftImg=(k>=0?k:cur)>0?imgs[2*((k>=0?k:cur)-1)+1]:null;
       const rightIdx=k>=0?k+1:cur;const rightImg=rightIdx<n?imgs[2*rightIdx]:null;
       const fs0=total-outro+.2,fp=now>fs0?ease(Math.min(1,(now-fs0)/1.1)):0;
@@ -1593,14 +1602,15 @@ $('vGo').onclick=async()=>{
     const pages=vidPages(c);
     const logoAt=vidOpt('vl')||'both',logo=logoAt==='none'?null:await loadBrandLogo(dark);
     const imgs=await rasterPages(c,pages,Math.round(pw),Math.round(ph),p=>{$('vBar').style.width=(p*30)+'%'});
+    await imgs.warm(0);
     $('vStatus').textContent='錄製中⋯請保持這個畫面開著';
-    const stream=cv.captureStream(30);const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:W*H*6});
+    const stream=cv.captureStream(30);const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Math.min(W*H*5,6e6)});
     const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
     const stopped=new Promise(r=>rec.onstop=r);
     rec.start(250);
     const es=entriesOf(c.id);
     await playBook(cv,imgs,{hold:+(vidOpt('vh')||1.6),dark,pages,tone:(vidOpt('vt')||'soft')==='soft'?'contrast(.9) saturate(.86) brightness(.97)':'',zoom:vidOpt('vz')!=='flat',page:vidOpt('vz')==='page',logo,logoAt,title:c.name,sub:`${es.length} 個片刻${es.length?'　·　'+es[0].date.slice(0,7).replace('-','.')+' — '+es[es.length-1].date.slice(0,7).replace('-','.'):''}`},p=>{$('vBar').style.width=(30+p*70)+'%'});
-    await new Promise(r=>setTimeout(r,300));rec.stop();await stopped;
+    await new Promise(r=>setTimeout(r,300));rec.stop();await stopped;imgs.free();stream.getTracks().forEach(t=>t.stop());
     VX.ext=mime.includes('mp4')?'mp4':'webm';VX.blob=new Blob(chunks,{type:mime.split(';')[0]});
     if(VX.url)URL.revokeObjectURL(VX.url);VX.url=URL.createObjectURL(VX.blob);
     $('vOut').src=VX.url;$('vOut').style.display='block';$('vCanvas').style.display='none';
