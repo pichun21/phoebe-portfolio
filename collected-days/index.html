@@ -522,6 +522,14 @@ body.reading #credit{display:none}
 #fEd.side .cv-wrap{padding:14px 250px 24px 330px}
 #fEd.side .lyr{top:14px}
 .crop-hint{font-family:var(--sans);font-size:12px;color:var(--soft);margin-top:8px;display:none}
+#coList{margin:12px 0 4px;max-height:52vh;overflow:auto}
+.co-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#fbf9f6;box-shadow:0 0 0 1px var(--line);margin-bottom:8px;font-family:var(--sans)}
+.co-row.drag{opacity:.35}.co-row.ph{box-shadow:0 0 0 2px #b0855a}
+.co-row .grip{cursor:grab;color:var(--soft);touch-action:none;padding:4px 2px;font-size:14px}
+.co-sw{width:30px;height:40px;border-radius:3px;background-size:cover;background-position:center;flex:none;box-shadow:inset 3px 0 0 rgba(0,0,0,.08)}
+.co-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--ink)}
+.co-n{font-size:11px;color:var(--soft);white-space:nowrap}
+.co-b{width:32px;height:32px;padding:0;font-size:13px}.co-b:disabled{opacity:.25}
 </style>
 </head>
 <body>
@@ -598,6 +606,12 @@ body.reading #credit{display:none}
   <div id="ordGrid"></div>
   <div class="row"><button class="pill" id="ordClr" style="display:none"></button><button class="pill" id="ordReset">依日期重排</button><button class="pill dark" data-close>完成</button></div>
 </div></div>
+<div class="mask" id="mCatOrd"><div class="modal" style="width:min(460px,100%)">
+  <h3>相冊順序</h3><div class="sub">order on the shelf</div>
+  <p class="note-s">拖曳左邊的 ⋮⋮，或按 ↑ ↓，調整相冊在書架上的順序（上面＝最左邊）。</p>
+  <div id="coList"></div>
+  <div class="row"><button class="pill dark" data-close style="margin-left:auto">完成</button></div>
+</div></div>
 <div class="mask" id="mAlbum"><div class="modal">
   <h3 id="aTitle">新的相冊</h3><div class="sub">a new volume</div>
   <label class="fl">相冊名稱</label><input class="in" id="aName" maxlength="10" placeholder="例：旅行、妞妞、餐桌">
@@ -609,7 +623,7 @@ body.reading #credit{display:none}
   <label class="fl">封面照片</label><div class="cvpick" id="cvpick"></div>
   <input type="file" id="cvFile" accept="image/*" hidden>
   <button class="pill adj" id="aAdj">⤧ 調整封面位置</button>
-  <button class="pill adj" id="aRelay" style="display:none">↻ 整本重新排版</button> <button class="pill adj" id="aOrder" style="display:none">⇅ 頁面順序</button>
+  <button class="pill adj" id="aRelay" style="display:none">↻ 整本重新排版</button> <button class="pill adj" id="aOrder" style="display:none">⇅ 頁面順序</button> <button class="pill adj" id="aCatOrd">⇄ 相冊順序</button>
   <div class="row">
     <button class="pill ghost-danger" id="aDel">刪除相冊</button>
     <button class="pill" data-close>取消</button>
@@ -659,6 +673,8 @@ body.reading #credit{display:none}
   <div class="row"><button class="pill" data-close>取消</button><button class="pill dark" id="bxGo">開始自動排版</button></div>
 </div></div>
 <div class="mask" id="mSet"><div class="modal">
+  <h3>書架</h3><div class="sub">shelf</div>
+  <div class="row" style="justify-content:flex-start;margin-bottom:18px"><button class="pill" id="catOrdBtn">⇅ 調整相冊順序</button></div>
   <h3>備份</h3><div class="sub">backup &amp; restore</div>
   <p class="note-s">照片存在這台裝置的瀏覽器裡。換裝置或清除瀏覽資料之前，請先匯出備份。</p>
   <p class="note-s" id="persistNote" style="margin-top:4px"></p>
@@ -2030,6 +2046,17 @@ $('ordClr').onclick=()=>{ORD.sel.clear();renderOrder()};
 $('ordReset').onclick=async()=>{if(!await askConfirm('要把這本相冊的頁面順序恢復成依日期排列嗎？'))return;
   S.entries.forEach(e=>{if(e.cat===ORD.cid)delete e.ord});await save();renderOrder();renderBook();update();toast('已依日期排列')};
 $('aOrder').onclick=()=>{const id=$('aRelay').dataset.cid;if(id)openOrder(id)};
+/* ---- album order ---- */
+function openCatOrd(){renderCatOrd();hide('mSet');hide('mAlbum');show('mCatOrd')}
+function renderCatOrd(){$('coList').innerHTML=S.cats.map((c,i)=>`<div class="co-row" data-ci="${i}"><span class="grip" data-cg="${i}">⋮⋮</span><i class="co-sw" style="${c.cover?`background-image:url('${c.cover}')`:`background:${c.style==='vintage'?(c.color||'#2f4a3e'):(c.jc||'#e6ddcf')}`}"></i><span class="co-nm">${esc(c.name)}</span><span class="co-n">${entriesOf(c.id).length} 張</span><button class="pill co-b" data-cu="${i}" ${i?'':'disabled'}>↑</button><button class="pill co-b" data-cd="${i}" ${i<S.cats.length-1?'':'disabled'}>↓</button></div>`).join('')}
+async function moveCat(from,to){if(to<0||to>=S.cats.length||from===to)return;const [c]=S.cats.splice(from,1);S.cats.splice(to,0,c);await save();renderCatOrd();shi=to;renderShelf()}
+$('coList').onclick=e=>{const u=e.target.closest('[data-cu]'),d=e.target.closest('[data-cd]');if(u)moveCat(+u.dataset.cu,+u.dataset.cu-1);if(d)moveCat(+d.dataset.cd,+d.dataset.cd+1)};
+(()=>{const L=$('coList');let d=null;
+  L.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-cg]');if(!g)return;e.preventDefault();d={from:+g.dataset.cg,rows:[...L.querySelectorAll('.co-row')],to:+g.dataset.cg};d.rows[d.from].classList.add('drag');L.setPointerCapture(e.pointerId)});
+  L.addEventListener('pointermove',e=>{if(!d)return;d.rows.forEach(r=>r.classList.remove('ph'));for(const r of d.rows){const b=r.getBoundingClientRect();if(e.clientY>=b.top&&e.clientY<=b.bottom)d.to=+r.dataset.ci}if(d.to!==d.from)d.rows[d.to].classList.add('ph')});
+  const end=()=>{if(!d)return;const {from,to}=d;d.rows.forEach(r=>r.classList.remove('ph','drag'));d=null;moveCat(from,to)};
+  L.addEventListener('pointerup',end);L.addEventListener('pointercancel',end)})();
+$('catOrdBtn').onclick=openCatOrd;$('aCatOrd').onclick=openCatOrd;
 </script>
 </body>
 </html>
